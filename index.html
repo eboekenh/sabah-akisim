@@ -261,6 +261,8 @@
         let currentStepTotalSeconds = 0;
         let routineStartTime = null; // Başlangıç Date nesnesi
         let timerInterval = null;
+        let stepEndsAt = 0;          // Adımın biteceği an (ms). Süre saatten hesaplanır.
+        let timeupAnnounced = false;
         let clockInterval = null;
         let soundEnabled = true;
 
@@ -396,6 +398,13 @@
             }
         }
 
+        // Kullanıcı metnini HTML içine güvenle koy
+        function escapeHtml(text) {
+            const el = document.createElement('span');
+            el.textContent = text;
+            return el.innerHTML;
+        }
+
         // Adım Listesini Çiz
         function renderSteps() {
             const listEl = document.getElementById('stepsList');
@@ -422,7 +431,7 @@
                     <div class="flex items-center gap-3 min-w-0 flex-1">
                         <span class="w-8 h-8 rounded-xl bg-white shadow-sm flex items-center justify-center text-lg shrink-0">${step.emoji}</span>
                         <div class="min-w-0 flex-1">
-                            <p class="font-bold text-slate-800 text-sm truncate">${step.title}</p>
+                            <p class="font-bold text-slate-800 text-sm truncate">${escapeHtml(step.title)}</p>
                             <p class="text-xs font-medium text-slate-400">${step.duration} dakika</p>
                         </div>
                     </div>
@@ -515,6 +524,8 @@
             const step = steps[currentStepIndex];
             currentStepTotalSeconds = step.duration * 60;
             remainingSeconds = currentStepTotalSeconds;
+            stepEndsAt = Date.now() + remainingSeconds * 1000;
+            timeupAnnounced = false;
 
             document.getElementById('stepCounterBadge').textContent = `Adım ${currentStepIndex + 1} / ${steps.length}`;
             document.getElementById('activeStepEmoji').textContent = step.emoji;
@@ -547,15 +558,17 @@
             clearInterval(timerInterval);
             timerInterval = setInterval(() => {
                 if (isPaused) return;
-                remainingSeconds--;
+                // Ekran kilitliyken tarayıcı sayacı yavaşlatır, bu yüzden gerçek saate bakılır
+                remainingSeconds = Math.ceil((stepEndsAt - Date.now()) / 1000);
                 updateTimerUI();
                 updateTimeSummary();
 
-                if (remainingSeconds === 0) {
+                if (remainingSeconds <= 0 && !timeupAnnounced) {
+                    timeupAnnounced = true;
                     playSound('timeup');
                     showToast('Süre doldu! Hazırsan "Bitti"ye bas.');
                 }
-            }, 1000);
+            }, 500);
         }
 
         function updateTimerUI() {
@@ -571,9 +584,12 @@
                 circle.classList.add('text-rose-500');
                 circle.style.strokeDashoffset = 0;
                 timerText.classList.add('text-rose-600');
-                statusText.textContent = 'Süre aşıldı';
+                statusText.textContent = isPaused ? 'Duraklatıldı' : 'Süre aşıldı';
             } else {
                 timerText.classList.remove('text-rose-600');
+                circle.classList.remove('text-rose-500');
+                circle.classList.add('text-brand-500');
+                statusText.textContent = isPaused ? 'Duraklatıldı' : 'Devam ediyor';
                 const fraction = remainingSeconds / Math.max(1, currentStepTotalSeconds);
                 const offset = CIRCLE_CIRCUMFERENCE * (1 - fraction);
                 circle.style.strokeDasharray = `${CIRCLE_CIRCUMFERENCE} ${CIRCLE_CIRCUMFERENCE}`;
@@ -589,6 +605,7 @@
                 btn.textContent = 'Devam Et';
                 status.textContent = 'Duraklatıldı';
             } else {
+                stepEndsAt = Date.now() + remainingSeconds * 1000;
                 btn.textContent = 'Duraklat';
                 status.textContent = remainingSeconds < 0 ? 'Süre aşıldı' : 'Devam ediyor';
             }
@@ -596,6 +613,8 @@
 
         function addExtraMinute() {
             remainingSeconds += 60;
+            stepEndsAt += 60000;
+            if (remainingSeconds > 0) timeupAnnounced = false;
             currentStepTotalSeconds = Math.max(currentStepTotalSeconds, remainingSeconds);
             updateTimerUI();
             updateTimeSummary();
