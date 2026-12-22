@@ -18,6 +18,16 @@ A list of tasks does not tell you when you will be done. This page always shows 
 - Optional sound when time is up
 - Steps and language are saved in the browser
 
+## Decisions and lessons
+
+**Why this stack:** One HTML file with Tailwind and plain JavaScript. There is no build tool to maintain. React would have been the alternative, but the app has only three views.
+
+**What was difficult:** The countdown could fall behind when the phone screen was locked, because browsers slow timers down. It now calculates the time from the clock.
+
+**A decision with a cost:** Steps are saved in the browser, so no account is needed. The cost is that they do not sync between devices.
+
+**What I would do differently:** Plan for several languages from the start. Adding them later meant touching almost every text in the code.
+
 ## Limits
 
 - Steps stay in one browser. They do not sync between devices.
