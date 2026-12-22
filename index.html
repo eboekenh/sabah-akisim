@@ -48,6 +48,34 @@
             transform: rotate(-90deg);
             transform-origin: 50% 50%;
         }
+        /* Adım bitince çıkan tik ve konfeti */
+        .cheer-check {
+            animation: cheer-pop 1.1s ease-out both;
+        }
+        .cheer-bit {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            animation: cheer-fly 1.1s ease-out both;
+        }
+        @keyframes cheer-pop {
+            0% { transform: scale(0.3); opacity: 0; }
+            25% { transform: scale(1.12); opacity: 1; }
+            40%, 70% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0; }
+        }
+        @keyframes cheer-fly {
+            0% { transform: translate(-50%, -50%); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .cheer-check { animation: none; }
+            .cheer-bit { display: none; }
+        }
         /* Özel scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
@@ -150,6 +178,17 @@
                 <button onclick="completeCurrentStep()" class="flex-1 py-3.5 px-4 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-base shadow-sm transition-all active:scale-95" data-i18n="done">
                     Bitti ✓
                 </button>
+            </div>
+
+            <button onclick="skipCurrentStep()" class="mt-3 w-full py-3 rounded-2xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 font-bold text-sm transition-colors" data-i18n="skip">Bu adımı atla →</button>
+
+            <!-- Adım bitince kısa kutlama -->
+            <div id="cheer" class="hidden absolute inset-0 items-center justify-center pointer-events-none" aria-hidden="true">
+                <div class="cheer-check w-32 h-32 rounded-full bg-brand-500 text-white flex flex-col items-center justify-center shadow-lg">
+                    <span class="text-5xl font-extrabold leading-none">✓</span>
+                    <span class="text-sm font-bold mt-1" data-i18n="cheer">Harika!</span>
+                </div>
+                <div id="cheerBits"></div>
             </div>
 
             <!-- Sıradaki Adım Önizleme -->
@@ -277,7 +316,7 @@
                 total: 'Toplam Süre', start: 'Başlangıç', end: 'Bitiş', estEnd: 'Tahmini Bitiş', startNow: 'Şimdi Başla', started: 'Başladın',
                 min: '{n} dk', minLeft: '{n} dk kaldı', minutes: '{n} dakika',
                 stepOf: 'Adım {a} / {b}', backToList: 'Listeye Dön', running: 'Devam ediyor', paused: 'Duraklatıldı', overtime: 'Süre aşıldı',
-                pause: 'Duraklat', resume: 'Devam Et', plusOne: '+1 dk', plusOneTitle: '1 dakika ekle', done: 'Bitti ✓', next: 'Sıradaki:', lastStep: 'Bu son adım! 🎉',
+                pause: 'Duraklat', resume: 'Devam Et', plusOne: '+1 dk', plusOneTitle: '1 dakika ekle', done: 'Bitti ✓', skip: 'Bu adımı atla →', cheer: 'Harika!', tSkipped: 'Adım atlandı', next: 'Sıradaki:', lastStep: 'Bu son adım! 🎉',
                 greatJob: 'Harika İş Çıkardın!', greatJobText: 'Sabah rutinini tamamladın. Güne hazır ve odaklı başlayabilirsin.', reset: 'Yeni Bir Sabah İçin Sıfırla',
                 startRoutine: 'Rutini Başlat', yourSteps: 'Adımların', defaults: 'Varsayılana Dön', empty: 'Henüz adım eklemedin. Aşağıdan ilk adımını ekle!',
                 newStep: 'Yeni Adım Ekle', stepPlaceholder: 'Örn: İlacımı iç', stepName: 'Adım adı', emojiHint: 'Başka bir emoji için kutuya dokun ve klavyenden seç.', duration: 'Süre (dk):', add: '+ Ekle',
@@ -290,7 +329,7 @@
                 total: 'Dauer', start: 'Start', end: 'Ende', estEnd: 'Fertig um ca.', startNow: 'Start jetzt', started: 'Gestartet',
                 min: '{n} Min.', minLeft: 'noch {n} Min.', minutes: '{n} Min.',
                 stepOf: 'Schritt {a} / {b}', backToList: 'Zur Liste', running: 'Läuft', paused: 'Pausiert', overtime: 'Zeit überschritten',
-                pause: 'Pause', resume: 'Weiter', plusOne: '+1 Min.', plusOneTitle: '1 Minute hinzufügen', done: 'Fertig ✓', next: 'Als Nächstes:', lastStep: 'Das ist der letzte Schritt! 🎉',
+                pause: 'Pause', resume: 'Weiter', plusOne: '+1 Min.', plusOneTitle: '1 Minute hinzufügen', done: 'Fertig ✓', skip: 'Schritt überspringen →', cheer: 'Super!', tSkipped: 'Schritt übersprungen', next: 'Als Nächstes:', lastStep: 'Das ist der letzte Schritt! 🎉',
                 greatJob: 'Gut gemacht!', greatJobText: 'Du hast deine Morgenroutine geschafft und kannst in den Tag starten.', reset: 'Für den nächsten Morgen zurücksetzen',
                 startRoutine: 'Routine starten', yourSteps: 'Deine Schritte', defaults: 'Zurück zum Standard', empty: 'Noch keine Schritte. Füge unten deinen ersten hinzu!',
                 newStep: 'Neuer Schritt', stepPlaceholder: 'z. B. Medikament nehmen', stepName: 'Name des Schritts', emojiHint: 'Für ein anderes Emoji tippe in das Feld und wähle es auf deiner Tastatur.', duration: 'Dauer (Min.):', add: '+ Hinzufügen',
@@ -303,7 +342,7 @@
                 total: 'Total time', start: 'Start', end: 'End', estEnd: 'Done by', startNow: 'Start now', started: 'Started',
                 min: '{n} min', minLeft: '{n} min left', minutes: '{n} min',
                 stepOf: 'Step {a} / {b}', backToList: 'Back to list', running: 'Running', paused: 'Paused', overtime: 'Over time',
-                pause: 'Pause', resume: 'Resume', plusOne: '+1 min', plusOneTitle: 'Add 1 minute', done: 'Done ✓', next: 'Next:', lastStep: 'This is the last step! 🎉',
+                pause: 'Pause', resume: 'Resume', plusOne: '+1 min', plusOneTitle: 'Add 1 minute', done: 'Done ✓', skip: 'Skip this step →', cheer: 'Nice!', tSkipped: 'Step skipped', next: 'Next:', lastStep: 'This is the last step! 🎉',
                 greatJob: 'Well done!', greatJobText: 'You finished your morning routine and are ready for the day.', reset: 'Reset for the next morning',
                 startRoutine: 'Start routine', yourSteps: 'Your steps', defaults: 'Restore defaults', empty: 'No steps yet. Add your first one below!',
                 newStep: 'Add a step', stepPlaceholder: 'e.g. Take my medicine', stepName: 'Step name', emojiHint: 'For another emoji, tap the box and pick one on your keyboard.', duration: 'Duration (min):', add: '+ Add',
@@ -425,24 +464,21 @@
         }
 
         // Ses efekti (Tone.js)
-        function playSound(type) {
+        let synth = null;
+
+        async function playSound(type) {
             if (!soundEnabled) return;
+            // [nota, uzunluk, başlangıç saniyesi]
+            const melodies = {
+                complete: [['C5', '16n', 0], ['E5', '16n', 0.1], ['G5', '16n', 0.2], ['C6', '8n', 0.32]],
+                timeup: [['A4', '4n', 0], ['A4', '4n', 0.4]],
+                finish: [['C5', '16n', 0], ['E5', '16n', 0.12], ['G5', '16n', 0.24], ['C6', '8n', 0.36], ['G5', '16n', 0.56], ['C6', '4n', 0.68]]
+            };
             try {
-                if (Tone.context.state !== 'running') {
-                    Tone.start();
-                }
-                const synth = new Tone.Synth().toDestination();
-                if (type === 'complete') {
-                    synth.triggerAttackRelease('C5', '8n');
-                    setTimeout(() => synth.triggerAttackRelease('E5', '8n'), 120);
-                } else if (type === 'timeup') {
-                    synth.triggerAttackRelease('A4', '4n');
-                    setTimeout(() => synth.triggerAttackRelease('A4', '4n'), 300);
-                } else if (type === 'finish') {
-                    synth.triggerAttackRelease('C5', '8n');
-                    setTimeout(() => synth.triggerAttackRelease('E5', '8n'), 120);
-                    setTimeout(() => synth.triggerAttackRelease('G5', '4n'), 240);
-                }
+                await Tone.start();
+                synth = synth || new Tone.PolySynth(Tone.Synth).toDestination();
+                const now = Tone.now() + 0.05;
+                melodies[type].forEach(([note, length, at]) => synth.triggerAttackRelease(note, length, now + at, 0.6));
             } catch (e) {
                 // Tarayıcı ses engelini yoksay
             }
@@ -835,12 +871,54 @@
         function completeCurrentStep() {
             if (currentStepIndex + 1 < steps.length) {
                 playSound('complete');
+                celebrate();
+            }
+            goToNextStep();
+        }
+
+        // Atlanan adımda kutlama yok
+        function skipCurrentStep() {
+            showToast(t('tSkipped'));
+            goToNextStep();
+        }
+
+        function goToNextStep() {
+            if (currentStepIndex + 1 < steps.length) {
                 currentStepIndex++;
                 loadCurrentStep();
                 updateTimeSummary();
             } else {
                 finishRoutine();
             }
+        }
+
+        let cheerTimeout = null;
+
+        function celebrate() {
+            const cheer = document.getElementById('cheer');
+            const colors = ['#14b8a6', '#f59e0b', '#f43f5e', '#6366f1'];
+            document.getElementById('cheerBits').replaceChildren(...Array.from({ length: 16 }, (_, i) => {
+                const bit = document.createElement('span');
+                const angle = (i / 16) * 2 * Math.PI;
+                const distance = 100 + Math.random() * 60;
+                bit.className = 'cheer-bit';
+                bit.style.background = colors[i % colors.length];
+                bit.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
+                bit.style.setProperty('--y', `${Math.sin(angle) * distance}px`);
+                bit.style.setProperty('--r', `${Math.random() * 360}deg`);
+                return bit;
+            }));
+            // Art arda basılınca animasyon baştan başlasın
+            clearTimeout(cheerTimeout);
+            cheer.classList.remove('flex');
+            cheer.classList.add('hidden');
+            void cheer.offsetWidth;
+            cheer.classList.remove('hidden');
+            cheer.classList.add('flex');
+            cheerTimeout = setTimeout(() => {
+                cheer.classList.remove('flex');
+                cheer.classList.add('hidden');
+            }, 1100);
         }
 
         function finishRoutine() {

@@ -13,9 +13,10 @@ A list of tasks does not tell you when you will be done. This page always shows 
 - Add, edit, delete and reorder steps, each with a duration and any emoji you like
 - Turkish, German and English. The default steps are translated, your own steps stay as you wrote them
 - Focus view with one step, a circular countdown and a preview of the next step
-- Pause, add one minute, or finish a step early
+- Pause, add one minute, skip a step, or finish it early
+- A short tune and animation when a step is done
 - The estimated finish time updates while you work
-- Optional sound when time is up
+- Sounds can be turned off
 - Steps and language are saved in the browser
 
 ## Decisions and lessons

@@ -60,8 +60,24 @@ assert.equal(new Set(keys).size, 1);
 await page.selectOption('#langSelect', 'tr');
 await page.click('#startRoutineBtn');
 
+// Done plays four notes and celebrates, skip moves on quietly
+await page.evaluate(() => {
+  window.notes = [];
+  const play = Tone.PolySynth.prototype.triggerAttackRelease;
+  Tone.PolySynth.prototype.triggerAttackRelease = function (...args) { notes.push(args[0]); return play.apply(this, args); };
+});
+await page.getByRole('button', { name: 'Bitti ✓' }).click();
+assert.ok(await page.locator('#cheer').isVisible());
+await page.waitForFunction(() => notes.length === 4);
+await page.clock.fastForward(1200);
+assert.ok(!(await page.locator('#cheer').isVisible()));
+await page.getByRole('button', { name: 'Bu adımı atla' }).click();
+assert.match(await text('#stepCounterBadge'), /3 \/ 6/);
+assert.ok(!(await page.locator('#cheer').isVisible()));
+assert.equal(await page.evaluate(() => notes.length), 4);
+
 // Finish every step
-for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Bitti ✓' }).click();
+for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Bitti ✓' }).click();
 assert.ok(await page.locator('#completeView').isVisible());
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 assert.deepEqual(errors, []);
