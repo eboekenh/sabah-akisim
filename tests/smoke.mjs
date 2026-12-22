@@ -20,6 +20,19 @@ assert.match(await text('#stepsList li:last-child'), /<b>Not<\/b> yaz/);
 await page.click('#stepsList li:last-child button[title=Sil]');
 assert.equal(await page.locator('#stepsList li').count(), 6);
 
+// Edit a step and type an emoji that is not in the quick picks
+await page.click('#stepsList li:first-child button[title=Düzenle]');
+await page.fill('#editEmoji', '🥝');
+await page.fill('#editTitle', 'Kivi ye');
+await page.fill('#editDuration', '4');
+await page.click('#stepsList button[type=submit]');
+await page.reload();
+assert.match(await text('#stepsList li:first-child'), /🥝\s+Kivi ye\s+4 dakika/);
+assert.equal(await text('#totalDurationDisplay'), '33 dk');
+await page.fill('#newStepEmoji', 'abc');
+assert.equal(await page.inputValue('#newStepEmoji'), '💧');
+await page.click('text=Varsayılana Dön');
+
 // Timer follows the clock, even after the browser was asleep
 await page.click('#startRoutineBtn');
 await page.clock.fastForward(60000);
