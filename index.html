@@ -70,20 +70,27 @@
         <header class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-extrabold tracking-tight text-slate-800 flex items-center gap-2">
-                    <span class="text-2xl">☀️</span> Sabah Akışım
+                    <span class="text-2xl">☀️</span> <span data-i18n="appName">Sabah Akışım</span>
                 </h1>
-                <p class="text-xs font-medium text-slate-500 mt-0.5">Adım adım, telaşsız başlangıç.</p>
+                <p class="text-xs font-medium text-slate-500 mt-0.5" data-i18n="tagline">Adım adım, telaşsız başlangıç.</p>
             </div>
-            <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-full bg-white border border-slate-200 shadow-sm text-slate-600 hover:bg-slate-50 transition-colors" title="Sesi Aç/Kapat">
+            <div class="flex items-center gap-2 shrink-0">
+            <select id="langSelect" onchange="setLang(this.value)" aria-label="Dil / Sprache / Language" class="h-11 rounded-full bg-white border border-slate-200 shadow-sm px-3 text-base font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="tr" title="Türkçe">TR</option>
+                <option value="de" title="Deutsch">DE</option>
+                <option value="en" title="English">EN</option>
+            </select>
+            <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-full bg-white border border-slate-200 shadow-sm text-slate-600 hover:bg-slate-50 transition-colors" data-i18n-title="soundToggle" title="Sesi Aç/Kapat">
                 <span id="soundIcon" class="text-lg">🔔</span>
             </button>
+            </div>
         </header>
 
         <!-- Özet Zaman Kartı (Toplam süre, başlangıç, bitiş) -->
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80">
             <div class="grid grid-cols-3 gap-3 text-center divide-x divide-slate-100">
                 <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Toplam Süre</p>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="total">Toplam Süre</p>
                     <p id="totalDurationDisplay" class="text-xl font-bold text-slate-800 mt-1">0 dk</p>
                 </div>
                 <div>
@@ -91,7 +98,7 @@
                     <p id="startTimeDisplay" class="text-xl font-bold text-brand-600 mt-1">--:--</p>
                 </div>
                 <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tahmini Bitiş</p>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="estEnd">Tahmini Bitiş</p>
                     <p id="endTimeDisplay" class="text-xl font-bold text-amber-600 mt-1">--:--</p>
                 </div>
             </div>
@@ -108,7 +115,7 @@
                 <span id="stepCounterBadge" class="text-xs font-bold uppercase tracking-wider bg-brand-50 text-brand-700 px-3 py-1 rounded-full">
                     Adım 1 / 5
                 </span>
-                <button onclick="exitFocusMode()" class="text-xs font-semibold text-slate-400 hover:text-slate-600 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors">
+                <button onclick="exitFocusMode()" class="text-xs font-semibold text-slate-400 hover:text-slate-600 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors" data-i18n="backToList">
                     Listeye Dön
                 </button>
             </div>
@@ -134,20 +141,20 @@
 
             <!-- Kontrol Butonları -->
             <div class="w-full flex items-center justify-center gap-3">
-                <button onclick="addExtraMinute()" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors" title="1 dakika ekle">
+                <button onclick="addExtraMinute()" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors" data-i18n-title="plusOneTitle" title="1 dakika ekle" data-i18n="plusOne">
                     +1 dk
                 </button>
                 <button id="pauseResumeBtn" onclick="toggleTimerPause()" class="flex-1 py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-base shadow-sm transition-all active:scale-95">
                     Duraklat
                 </button>
-                <button onclick="completeCurrentStep()" class="flex-1 py-3.5 px-4 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-base shadow-sm transition-all active:scale-95">
+                <button onclick="completeCurrentStep()" class="flex-1 py-3.5 px-4 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-base shadow-sm transition-all active:scale-95" data-i18n="done">
                     Bitti ✓
                 </button>
             </div>
 
             <!-- Sıradaki Adım Önizleme -->
             <div id="nextStepPreview" class="w-full mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-sm text-slate-500">
-                <span class="font-medium">Sıradaki:</span>
+                <span class="font-medium" data-i18n="next">Sıradaki:</span>
                 <span id="nextStepText" class="font-semibold text-slate-700">--</span>
             </div>
         </section>
@@ -155,19 +162,19 @@
         <!-- KUTLAMA EKRANI (Tüm adımlar bitince görünür) -->
         <section id="completeView" class="hidden bg-white rounded-3xl p-8 shadow-sm border border-brand-200 text-center flex flex-col items-center">
             <div class="text-6xl mb-4 animate-bounce">🎉</div>
-            <h2 class="text-2xl font-extrabold text-slate-800">Harika İş Çıkardın!</h2>
-            <p class="text-slate-500 mt-2 text-sm">Sabah rutinini tamamladın. Güne hazır ve odaklı başlayabilirsin.</p>
+            <h2 class="text-2xl font-extrabold text-slate-800" data-i18n="greatJob">Harika İş Çıkardın!</h2>
+            <p class="text-slate-500 mt-2 text-sm" data-i18n="greatJobText">Sabah rutinini tamamladın. Güne hazır ve odaklı başlayabilirsin.</p>
             <div class="mt-6 w-full bg-slate-50 rounded-2xl p-4 flex justify-around text-sm">
                 <div>
-                    <span class="block text-slate-400 text-xs font-semibold uppercase">Başlangıç</span>
+                    <span class="block text-slate-400 text-xs font-semibold uppercase" data-i18n="start">Başlangıç</span>
                     <span id="summaryStart" class="font-bold text-slate-800">--:--</span>
                 </div>
                 <div>
-                    <span class="block text-slate-400 text-xs font-semibold uppercase">Bitiş</span>
+                    <span class="block text-slate-400 text-xs font-semibold uppercase" data-i18n="end">Bitiş</span>
                     <span id="summaryEnd" class="font-bold text-brand-600">--:--</span>
                 </div>
             </div>
-            <button onclick="resetRoutine()" class="mt-6 w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold transition-all active:scale-95">
+            <button onclick="resetRoutine()" class="mt-6 w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold transition-all active:scale-95" data-i18n="reset">
                 Yeni Bir Sabah İçin Sıfırla
             </button>
         </section>
@@ -177,14 +184,14 @@
             
             <!-- Başlat Butonu -->
             <button id="startRoutineBtn" onclick="startRoutine()" class="w-full py-4 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-lg shadow-md shadow-brand-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
-                <span>▶</span> Rutini Başlat
+                <span>▶</span> <span data-i18n="startRoutine">Rutini Başlat</span>
             </button>
 
             <!-- Adımlar Listesi -->
             <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
                 <div class="flex items-center justify-between mb-3 px-1">
-                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Adımların</h2>
-                    <button onclick="restoreDefaults()" class="text-xs font-medium text-slate-400 hover:text-brand-600 transition-colors">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400" data-i18n="yourSteps">Adımların</h2>
+                    <button onclick="restoreDefaults()" class="text-xs font-medium text-slate-400 hover:text-brand-600 transition-colors" data-i18n="defaults">
                         Varsayılana Dön
                     </button>
                 </div>
@@ -193,32 +200,32 @@
                     <!-- JS ile doldurulacak -->
                 </ul>
 
-                <div id="emptyListMsg" class="hidden text-center py-6 text-slate-400 text-sm">
+                <div id="emptyListMsg" class="hidden text-center py-6 text-slate-400 text-sm" data-i18n="empty">
                     Henüz adım eklemedin. Aşağıdan ilk adımını ekle!
                 </div>
             </div>
 
             <!-- Yeni Adım Ekleme Formu -->
             <form id="addStepForm" onsubmit="handleAddStep(event)" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex flex-col gap-3">
-                <h3 class="text-sm font-bold text-slate-700 px-1">Yeni Adım Ekle</h3>
+                <h3 class="text-sm font-bold text-slate-700 px-1" data-i18n="newStep">Yeni Adım Ekle</h3>
                 <div class="flex gap-2">
                     <!-- Emoji: elle yazılır ya da alttan seçilir -->
                     <input id="newStepEmoji" type="text" value="💧" aria-label="Emoji" autocomplete="off"
                         onfocus="this.select()" oninput="keepOneEmoji(this)" onblur="restoreEmoji(this)"
                         class="w-14 shrink-0 text-center bg-slate-50 border border-slate-200 rounded-xl py-2.5 text-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
                     <!-- Adım Başlığı -->
-                    <input id="newStepTitle" type="text" placeholder="Örn: İlacımı iç" required
+                    <input id="newStepTitle" type="text" data-i18n-placeholder="stepPlaceholder" placeholder="Örn: İlacımı iç" required
                         class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
                 <div id="newEmojiPicks" class="flex flex-wrap gap-1"></div>
-                <p class="text-xs text-slate-500 px-1">Başka bir emoji için kutuya dokun ve klavyenden seç.</p>
+                <p class="text-xs text-slate-500 px-1" data-i18n="emojiHint">Başka bir emoji için kutuya dokun ve klavyenden seç.</p>
                 <div class="flex gap-2 items-center">
                     <div class="flex-1 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <span class="text-xs font-semibold text-slate-500 mr-2">Süre (dk):</span>
+                        <span class="text-xs font-semibold text-slate-500 mr-2" data-i18n="duration">Süre (dk):</span>
                         <input id="newStepDuration" type="number" min="1" max="120" value="5" required
                             class="w-full bg-transparent text-sm font-bold text-slate-800 focus:outline-none">
                     </div>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-all active:scale-95">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-all active:scale-95" data-i18n="add">
                         + Ekle
                     </button>
                 </div>
@@ -262,21 +269,107 @@
         let clockInterval = null;
         let soundEnabled = true;
 
+        // --- DİLLER ---
+        const LOCALES = { tr: 'tr-TR', de: 'de-DE', en: 'en-GB' };
+        const I18N = {
+            tr: {
+                appName: 'Sabah Akışım', tagline: 'Adım adım, telaşsız başlangıç.',
+                total: 'Toplam Süre', start: 'Başlangıç', end: 'Bitiş', estEnd: 'Tahmini Bitiş', startNow: 'Şimdi Başla', started: 'Başladın',
+                min: '{n} dk', minLeft: '{n} dk kaldı', minutes: '{n} dakika',
+                stepOf: 'Adım {a} / {b}', backToList: 'Listeye Dön', running: 'Devam ediyor', paused: 'Duraklatıldı', overtime: 'Süre aşıldı',
+                pause: 'Duraklat', resume: 'Devam Et', plusOne: '+1 dk', plusOneTitle: '1 dakika ekle', done: 'Bitti ✓', next: 'Sıradaki:', lastStep: 'Bu son adım! 🎉',
+                greatJob: 'Harika İş Çıkardın!', greatJobText: 'Sabah rutinini tamamladın. Güne hazır ve odaklı başlayabilirsin.', reset: 'Yeni Bir Sabah İçin Sıfırla',
+                startRoutine: 'Rutini Başlat', yourSteps: 'Adımların', defaults: 'Varsayılana Dön', empty: 'Henüz adım eklemedin. Aşağıdan ilk adımını ekle!',
+                newStep: 'Yeni Adım Ekle', stepPlaceholder: 'Örn: İlacımı iç', stepName: 'Adım adı', emojiHint: 'Başka bir emoji için kutuya dokun ve klavyenden seç.', duration: 'Süre (dk):', add: '+ Ekle',
+                up: 'Yukarı taşı', down: 'Aşağı taşı', edit: 'Düzenle', del: 'Sil', cancel: 'Vazgeç', save: 'Kaydet', soundToggle: 'Sesi Aç/Kapat',
+                tAdded: 'Adım eklendi ✓', tUpdated: 'Adım güncellendi ✓', tDeleted: 'Adım silindi', tDefaults: 'Varsayılan adımlar yüklendi',
+                tTimeup: 'Süre doldu! Hazırsan "Bitti"ye bas.', tPlusOne: '+1 dakika eklendi', tSoundOn: 'Sesli uyarılar açıldı', tSoundOff: 'Sesli uyarılar kapatıldı'
+            },
+            de: {
+                appName: 'Mein Morgen', tagline: 'Schritt für Schritt, ganz ohne Hektik.',
+                total: 'Dauer', start: 'Start', end: 'Ende', estEnd: 'Fertig um ca.', startNow: 'Start jetzt', started: 'Gestartet',
+                min: '{n} Min.', minLeft: 'noch {n} Min.', minutes: '{n} Min.',
+                stepOf: 'Schritt {a} / {b}', backToList: 'Zur Liste', running: 'Läuft', paused: 'Pausiert', overtime: 'Zeit überschritten',
+                pause: 'Pause', resume: 'Weiter', plusOne: '+1 Min.', plusOneTitle: '1 Minute hinzufügen', done: 'Fertig ✓', next: 'Als Nächstes:', lastStep: 'Das ist der letzte Schritt! 🎉',
+                greatJob: 'Gut gemacht!', greatJobText: 'Du hast deine Morgenroutine geschafft und kannst in den Tag starten.', reset: 'Für den nächsten Morgen zurücksetzen',
+                startRoutine: 'Routine starten', yourSteps: 'Deine Schritte', defaults: 'Zurück zum Standard', empty: 'Noch keine Schritte. Füge unten deinen ersten hinzu!',
+                newStep: 'Neuer Schritt', stepPlaceholder: 'z. B. Medikament nehmen', stepName: 'Name des Schritts', emojiHint: 'Für ein anderes Emoji tippe in das Feld und wähle es auf deiner Tastatur.', duration: 'Dauer (Min.):', add: '+ Hinzufügen',
+                up: 'Nach oben', down: 'Nach unten', edit: 'Bearbeiten', del: 'Löschen', cancel: 'Abbrechen', save: 'Speichern', soundToggle: 'Ton an/aus',
+                tAdded: 'Schritt hinzugefügt ✓', tUpdated: 'Schritt geändert ✓', tDeleted: 'Schritt gelöscht', tDefaults: 'Standardschritte geladen',
+                tTimeup: 'Die Zeit ist um! Tippe auf „Fertig“, wenn du so weit bist.', tPlusOne: '1 Minute hinzugefügt', tSoundOn: 'Töne eingeschaltet', tSoundOff: 'Töne ausgeschaltet'
+            },
+            en: {
+                appName: 'My Morning', tagline: 'Step by step, without the rush.',
+                total: 'Total time', start: 'Start', end: 'End', estEnd: 'Done by', startNow: 'Start now', started: 'Started',
+                min: '{n} min', minLeft: '{n} min left', minutes: '{n} min',
+                stepOf: 'Step {a} / {b}', backToList: 'Back to list', running: 'Running', paused: 'Paused', overtime: 'Over time',
+                pause: 'Pause', resume: 'Resume', plusOne: '+1 min', plusOneTitle: 'Add 1 minute', done: 'Done ✓', next: 'Next:', lastStep: 'This is the last step! 🎉',
+                greatJob: 'Well done!', greatJobText: 'You finished your morning routine and are ready for the day.', reset: 'Reset for the next morning',
+                startRoutine: 'Start routine', yourSteps: 'Your steps', defaults: 'Restore defaults', empty: 'No steps yet. Add your first one below!',
+                newStep: 'Add a step', stepPlaceholder: 'e.g. Take my medicine', stepName: 'Step name', emojiHint: 'For another emoji, tap the box and pick one on your keyboard.', duration: 'Duration (min):', add: '+ Add',
+                up: 'Move up', down: 'Move down', edit: 'Edit', del: 'Delete', cancel: 'Cancel', save: 'Save', soundToggle: 'Sound on/off',
+                tAdded: 'Step added ✓', tUpdated: 'Step updated ✓', tDeleted: 'Step deleted', tDefaults: 'Default steps loaded',
+                tTimeup: 'Time is up! Tap "Done" when you are ready.', tPlusOne: '1 minute added', tSoundOn: 'Sounds on', tSoundOff: 'Sounds off'
+            }
+        };
+        // DEFAULT_STEPS ile aynı sırada
+        const DEFAULT_TITLES = {
+            tr: DEFAULT_STEPS.map(s => s.title),
+            de: ['Ein Glas Wasser trinken', 'Medikament / Vitamine nehmen', 'Bett machen', 'Gesicht waschen & Zähne putzen', 'Anziehen', 'Kaffee & kleines Frühstück'],
+            en: ['Drink a glass of water', 'Take medicine / vitamins', 'Make the bed', 'Wash face & brush teeth', 'Get dressed', 'Coffee & a quick breakfast']
+        };
+        let lang = 'tr';
+
+        function t(key, vars = {}) {
+            return I18N[lang][key].replace(/\{(\w+)\}/g, (_, name) => vars[name]);
+        }
+
+        // Değiştirilmemiş varsayılan adımlar seçili dilde görünür, kendi yazdıkların olduğu gibi kalır
+        function stepTitle(step) {
+            const i = DEFAULT_STEPS.findIndex(d => d.id === step.id);
+            const untouched = i >= 0 && Object.values(DEFAULT_TITLES).some(titles => titles[i] === step.title);
+            return untouched ? DEFAULT_TITLES[lang][i] : step.title;
+        }
+
+        function setLang(value) {
+            lang = value;
+            saveLang();
+            applyLang();
+        }
+
+        function applyLang() {
+            document.documentElement.lang = lang;
+            document.title = t('appName');
+            document.getElementById('langSelect').value = lang;
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+            document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+            if (isRunning) {
+                renderStepTexts();
+                updateTimerUI();
+            }
+            renderSteps();
+            updateTimeSummary();
+        }
+
         // Dairesel sayaç çevresi (r = 52 -> 2 * pi * 52 ≈ 326.72)
         const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 52;
 
         // Sayfa Yüklendiğinde
         window.onload = function() {
             loadSteps();
-            renderSteps();
+            applyLang();
             renderEmojiPicks('newEmojiPicks', 'newStepEmoji');
-            updateTimeSummary();
             // Her 10 saniyede bir "şimdi başlarsan bitiş saati" bilgisini güncelle
             clockInterval = setInterval(updateTimeSummary, 10000);
         };
 
-        // localStorage'dan adımları yükle
+        // localStorage'dan adımları ve dili yükle
         function loadSteps() {
+            try {
+                const savedLang = localStorage.getItem('sabah_akisim_lang');
+                if (I18N[savedLang]) lang = savedLang;
+            } catch (e) {}
             try {
                 const saved = localStorage.getItem('sabah_akisim_steps');
                 if (saved) {
@@ -299,9 +392,17 @@
             }
         }
 
+        function saveLang() {
+            try {
+                localStorage.setItem('sabah_akisim_lang', lang);
+            } catch (e) {
+                console.warn('Kayıt yapılamadı:', e);
+            }
+        }
+
         // Saat formatlama (SS:DD)
         function formatClock(date) {
-            return date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            return date.toLocaleTimeString(LOCALES[lang], { hour: '2-digit', minute: '2-digit' });
         }
 
         // Saniye formatlama (DD:SS)
@@ -350,7 +451,7 @@
         function toggleSound() {
             soundEnabled = !soundEnabled;
             document.getElementById('soundIcon').textContent = soundEnabled ? '🔔' : '🔕';
-            showToast(soundEnabled ? 'Sesli uyarılar açıldı' : 'Sesli uyarılar kapatıldı');
+            showToast(t(soundEnabled ? 'tSoundOn' : 'tSoundOff'));
         }
 
         // Üstteki Toplam Süre / Başlangıç / Bitiş özetini güncelle
@@ -361,7 +462,7 @@
             const endTimeDisplay = document.getElementById('endTimeDisplay');
 
             if (steps.length === 0) {
-                totalDurationDisplay.textContent = '0 dk';
+                totalDurationDisplay.textContent = t('min', { n: 0 });
                 startTimeDisplay.textContent = '--:--';
                 endTimeDisplay.textContent = '--:--';
                 return;
@@ -376,8 +477,8 @@
                 const currentRem = Math.max(0, remainingSeconds);
                 const totalRemMinutes = Math.ceil((currentRem + remainingFutureSeconds) / 60);
 
-                totalDurationDisplay.textContent = `${totalRemMinutes} dk kaldı`;
-                startTimeLabel.textContent = 'Başladın';
+                totalDurationDisplay.textContent = t('minLeft', { n: totalRemMinutes });
+                startTimeLabel.textContent = t('started');
                 startTimeDisplay.textContent = formatClock(routineStartTime);
 
                 const estimatedEnd = new Date(Date.now() + (currentRem + remainingFutureSeconds) * 1000);
@@ -388,8 +489,8 @@
                 const now = new Date();
                 const estimatedEnd = new Date(now.getTime() + totalMinutes * 60000);
 
-                totalDurationDisplay.textContent = `${totalMinutes} dk`;
-                startTimeLabel.textContent = 'Şimdi Başla';
+                totalDurationDisplay.textContent = t('min', { n: totalMinutes });
+                startTimeLabel.textContent = t('startNow');
                 startTimeDisplay.textContent = formatClock(now);
                 endTimeDisplay.textContent = formatClock(estimatedEnd);
             }
@@ -447,7 +548,7 @@
             const step = steps.find(s => s.id === id);
             if (!step) return;
             editingId = id;
-            editDraft = { emoji: step.emoji, title: step.title, duration: step.duration };
+            editDraft = { emoji: step.emoji, title: stepTitle(step), duration: step.duration };
             renderSteps();
             document.getElementById('editTitle').focus();
         }
@@ -477,7 +578,7 @@
             saveSteps();
             cancelEdit();
             updateTimeSummary();
-            showToast('Adım güncellendi ✓');
+            showToast(t('tUpdated'));
         }
 
         function renderEditRow(li) {
@@ -487,17 +588,17 @@
                     <div class="flex gap-2">
                         <input id="editEmoji" type="text" aria-label="Emoji" autocomplete="off" onfocus="this.select()" oninput="keepOneEmoji(this)" onblur="restoreEmoji(this)"
                             class="w-14 shrink-0 text-center bg-slate-50 border border-slate-200 rounded-xl py-2.5 text-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        <input id="editTitle" type="text" aria-label="Adım adı" required
+                        <input id="editTitle" type="text" aria-label="${t('stepName')}" required
                             class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
                     <div id="editEmojiPicks" class="flex flex-wrap gap-1"></div>
                     <label class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <span class="text-xs font-semibold text-slate-500 mr-2 shrink-0">Süre (dk):</span>
+                        <span class="text-xs font-semibold text-slate-500 mr-2 shrink-0">${t('duration')}</span>
                         <input id="editDuration" type="number" min="1" max="120" required class="w-full bg-transparent text-base font-bold text-slate-800 focus:outline-none">
                     </label>
                     <div class="flex gap-2">
-                        <button type="button" onclick="cancelEdit()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Vazgeç</button>
-                        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm">Kaydet</button>
+                        <button type="button" onclick="cancelEdit()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">${t('cancel')}</button>
+                        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm">${t('save')}</button>
                     </div>
                 </form>
             `;
@@ -540,17 +641,17 @@
                     <div class="flex items-center gap-3 min-w-0 flex-1">
                         <span class="w-8 h-8 rounded-xl bg-white shadow-sm flex items-center justify-center text-lg shrink-0">${escapeHtml(step.emoji)}</span>
                         <div class="min-w-0 flex-1">
-                            <p class="font-bold text-slate-800 text-sm break-words">${escapeHtml(step.title)}</p>
-                            <p class="text-xs font-medium text-slate-400">${step.duration} dakika</p>
+                            <p class="font-bold text-slate-800 text-sm break-words">${escapeHtml(stepTitle(step))}</p>
+                            <p class="text-xs font-medium text-slate-400">${t('minutes', { n: Number(step.duration) })}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                         <div class="flex flex-col">
-                            <button onclick="moveStep(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="w-9 h-7 text-slate-500 hover:text-slate-700 disabled:opacity-25 rounded-lg" title="Yukarı taşı">↑</button>
-                            <button onclick="moveStep(${index}, 1)" ${index === steps.length - 1 ? 'disabled' : ''} class="w-9 h-7 text-slate-500 hover:text-slate-700 disabled:opacity-25 rounded-lg" title="Aşağı taşı">↓</button>
+                            <button onclick="moveStep(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="w-9 h-7 text-slate-500 hover:text-slate-700 disabled:opacity-25 rounded-lg" title="${t('up')}">↑</button>
+                            <button onclick="moveStep(${index}, 1)" ${index === steps.length - 1 ? 'disabled' : ''} class="w-9 h-7 text-slate-500 hover:text-slate-700 disabled:opacity-25 rounded-lg" title="${t('down')}">↓</button>
                         </div>
-                        <button onclick="startEdit('${step.id}')" class="w-9 h-11 text-slate-500 hover:text-brand-600 hover:bg-brand-50 rounded-lg" title="Düzenle">✎</button>
-                        <button onclick="deleteStep('${step.id}')" class="w-9 h-11 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Sil">✕</button>
+                        <button onclick="startEdit('${step.id}')" class="w-9 h-11 text-slate-500 hover:text-brand-600 hover:bg-brand-50 rounded-lg" title="${t('edit')}">✎</button>
+                        <button onclick="deleteStep('${step.id}')" class="w-9 h-11 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="${t('del')}">✕</button>
                     </div>
                 `;
                 listEl.appendChild(li);
@@ -584,7 +685,7 @@
 
             titleInput.value = '';
             durationInput.value = '5';
-            showToast('Adım eklendi ✓');
+            showToast(t('tAdded'));
         }
 
         // Adım sil
@@ -593,7 +694,7 @@
             saveSteps();
             renderSteps();
             updateTimeSummary();
-            showToast('Adım silindi');
+            showToast(t('tDeleted'));
         }
 
         // Adım sıralaması değiştir
@@ -615,7 +716,7 @@
             saveSteps();
             renderSteps();
             updateTimeSummary();
-            showToast('Varsayılan adımlar yüklendi');
+            showToast(t('tDefaults'));
         }
 
         // --- ODAK MODU VE SAYAÇ MANTIĞI ---
@@ -643,31 +744,32 @@
             stepEndsAt = Date.now() + remainingSeconds * 1000;
             timeupAnnounced = false;
 
-            document.getElementById('stepCounterBadge').textContent = `Adım ${currentStepIndex + 1} / ${steps.length}`;
-            document.getElementById('activeStepEmoji').textContent = step.emoji;
-            document.getElementById('activeStepTitle').textContent = step.title;
-
             // Genel ilerleme çubuğu
             const progressPercent = (currentStepIndex / steps.length) * 100;
             document.getElementById('overallProgressBar').style.width = `${progressPercent}%`;
 
-            // Sıradaki adım önizlemesi
-            const nextEl = document.getElementById('nextStepText');
-            if (currentStepIndex + 1 < steps.length) {
-                const next = steps[currentStepIndex + 1];
-                nextEl.textContent = `${next.emoji} ${next.title} (${next.duration} dk)`;
-            } else {
-                nextEl.textContent = 'Bu son adım! 🎉';
-            }
-
-            // Buton ve renkleri sıfırla
+            // Duraklatmayı ve renkleri sıfırla
             isPaused = false;
-            document.getElementById('pauseResumeBtn').textContent = 'Duraklat';
-            document.getElementById('timerStatusText').textContent = 'Devam ediyor';
+            renderStepTexts();
             document.getElementById('timerCircle').classList.remove('text-rose-500');
             document.getElementById('timerCircle').classList.add('text-brand-500');
 
             updateTimerUI();
+        }
+
+        // Odak ekranındaki yazılar (dil değişince de çağrılır)
+        function renderStepTexts() {
+            const step = steps[currentStepIndex];
+            document.getElementById('stepCounterBadge').textContent = t('stepOf', { a: currentStepIndex + 1, b: steps.length });
+            document.getElementById('activeStepEmoji').textContent = step.emoji;
+            document.getElementById('activeStepTitle').textContent = stepTitle(step);
+
+            const next = steps[currentStepIndex + 1];
+            document.getElementById('nextStepText').textContent = next
+                ? `${next.emoji} ${stepTitle(next)} (${t('min', { n: next.duration })})`
+                : t('lastStep');
+
+            document.getElementById('pauseResumeBtn').textContent = t(isPaused ? 'resume' : 'pause');
         }
 
         function startTimerLoop() {
@@ -682,7 +784,7 @@
                 if (remainingSeconds <= 0 && !timeupAnnounced) {
                     timeupAnnounced = true;
                     playSound('timeup');
-                    showToast('Süre doldu! Hazırsan "Bitti"ye bas.');
+                    showToast(t('tTimeup'));
                 }
             }, 500);
         }
@@ -700,12 +802,12 @@
                 circle.classList.add('text-rose-500');
                 circle.style.strokeDashoffset = 0;
                 timerText.classList.add('text-rose-600');
-                statusText.textContent = isPaused ? 'Duraklatıldı' : 'Süre aşıldı';
+                statusText.textContent = t(isPaused ? 'paused' : 'overtime');
             } else {
                 timerText.classList.remove('text-rose-600');
                 circle.classList.remove('text-rose-500');
                 circle.classList.add('text-brand-500');
-                statusText.textContent = isPaused ? 'Duraklatıldı' : 'Devam ediyor';
+                statusText.textContent = t(isPaused ? 'paused' : 'running');
                 const fraction = remainingSeconds / Math.max(1, currentStepTotalSeconds);
                 const offset = CIRCLE_CIRCUMFERENCE * (1 - fraction);
                 circle.style.strokeDasharray = `${CIRCLE_CIRCUMFERENCE} ${CIRCLE_CIRCUMFERENCE}`;
@@ -715,16 +817,9 @@
 
         function toggleTimerPause() {
             isPaused = !isPaused;
-            const btn = document.getElementById('pauseResumeBtn');
-            const status = document.getElementById('timerStatusText');
-            if (isPaused) {
-                btn.textContent = 'Devam Et';
-                status.textContent = 'Duraklatıldı';
-            } else {
-                stepEndsAt = Date.now() + remainingSeconds * 1000;
-                btn.textContent = 'Duraklat';
-                status.textContent = remainingSeconds < 0 ? 'Süre aşıldı' : 'Devam ediyor';
-            }
+            if (!isPaused) stepEndsAt = Date.now() + remainingSeconds * 1000;
+            renderStepTexts();
+            updateTimerUI();
         }
 
         function addExtraMinute() {
@@ -734,7 +829,7 @@
             currentStepTotalSeconds = Math.max(currentStepTotalSeconds, remainingSeconds);
             updateTimerUI();
             updateTimeSummary();
-            showToast('+1 dakika eklendi');
+            showToast(t('tPlusOne'));
         }
 
         function completeCurrentStep() {

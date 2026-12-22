@@ -48,6 +48,18 @@ await page.click('button[title="1 dakika ekle"]');
 assert.equal(await text('#timerText'), '00:50');
 assert.equal(await text('#timerStatusText'), 'Devam ediyor');
 
+// Languages: default titles are translated, own titles stay, choice is kept
+await page.selectOption('#langSelect', 'de');
+assert.equal(await text('#timerStatusText'), 'Läuft');
+assert.equal(await text('#activeStepTitle'), 'Ein Glas Wasser trinken');
+await page.selectOption('#langSelect', 'en');
+await page.reload();
+assert.match(await text('#stepsList li:nth-child(3)'), /Make the bed/);
+const keys = await page.evaluate(() => Object.values(I18N).map(l => Object.keys(l).join()));
+assert.equal(new Set(keys).size, 1);
+await page.selectOption('#langSelect', 'tr');
+await page.click('#startRoutineBtn');
+
 // Finish every step
 for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Bitti ✓' }).click();
 assert.ok(await page.locator('#completeView').isVisible());
