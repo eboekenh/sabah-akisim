@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sabah Akışım</title>
+    <title>Rutinlerim</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -98,7 +98,7 @@
         <header class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-extrabold tracking-tight text-slate-800 flex items-center gap-2">
-                    <span class="text-2xl">☀️</span> <span data-i18n="appName">Sabah Akışım</span>
+                    <span id="appEmoji" class="text-2xl">☀️</span> <span data-i18n="appName">Rutinlerim</span>
                 </h1>
                 <p class="text-xs font-medium text-slate-500 mt-0.5" data-i18n="tagline">Adım adım, telaşsız başlangıç.</p>
             </div>
@@ -180,7 +180,10 @@
                 </button>
             </div>
 
-            <button onclick="skipCurrentStep()" class="mt-3 w-full py-3 rounded-2xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 font-bold text-sm transition-colors" data-i18n="skip">Bu adımı atla →</button>
+            <div class="mt-3 w-full flex gap-3">
+                <button id="backBtn" onclick="previousStep()" class="flex-1 py-3 rounded-2xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 font-bold text-sm transition-colors" data-i18n="back">← Önceki adım</button>
+                <button onclick="skipCurrentStep()" class="flex-1 py-3 rounded-2xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 font-bold text-sm transition-colors" data-i18n="skip">Atla →</button>
+            </div>
 
             <!-- Adım bitince kısa kutlama -->
             <div id="cheer" class="hidden absolute inset-0 items-center justify-center pointer-events-none" aria-hidden="true">
@@ -202,7 +205,7 @@
         <section id="completeView" class="hidden bg-white rounded-3xl p-8 shadow-sm border border-brand-200 text-center flex flex-col items-center">
             <div class="text-6xl mb-4 animate-bounce">🎉</div>
             <h2 class="text-2xl font-extrabold text-slate-800" data-i18n="greatJob">Harika İş Çıkardın!</h2>
-            <p class="text-slate-500 mt-2 text-sm" data-i18n="greatJobText">Sabah rutinini tamamladın. Güne hazır ve odaklı başlayabilirsin.</p>
+            <p class="text-slate-500 mt-2 text-sm" data-i18n="greatJobText">Rutinini tamamladın.</p>
             <div class="mt-6 w-full bg-slate-50 rounded-2xl p-4 flex justify-around text-sm">
                 <div>
                     <span class="block text-slate-400 text-xs font-semibold uppercase" data-i18n="start">Başlangıç</span>
@@ -214,13 +217,30 @@
                 </div>
             </div>
             <button onclick="resetRoutine()" class="mt-6 w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold transition-all active:scale-95" data-i18n="reset">
-                Yeni Bir Sabah İçin Sıfırla
+                Listeye dön
             </button>
         </section>
 
         <!-- LİSTE VE DÜZENLEME MODU -->
         <section id="listView" class="flex flex-col gap-4">
             
+            <!-- Rutinler: seç, ekle, düzenle -->
+            <div id="routineBar" class="flex flex-wrap gap-2"></div>
+            <form id="routineForm" onsubmit="saveRoutine(event)" class="hidden bg-white rounded-3xl p-4 shadow-sm border-2 border-brand-500 flex-col gap-3">
+                <div class="flex gap-2">
+                    <input id="routineEmoji" type="text" value="🌙" aria-label="Emoji" autocomplete="off"
+                        onfocus="this.select()" oninput="keepOneEmoji(this)" onblur="restoreEmoji(this)"
+                        class="w-14 shrink-0 text-center bg-slate-50 border border-slate-200 rounded-xl py-2.5 text-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input id="routineName" type="text" required maxlength="40" data-i18n-placeholder="routinePlaceholder" placeholder="Örn: Akşam rutini"
+                        class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeRoutineForm()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm" data-i18n="cancel">Vazgeç</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm" data-i18n="save">Kaydet</button>
+                </div>
+                <button id="deleteRoutineBtn" type="button" onclick="deleteRoutine()" class="py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-bold text-sm">Rutini sil</button>
+            </form>
+
             <!-- Başlat Butonu -->
             <button id="startRoutineBtn" onclick="startRoutine()" class="w-full py-4 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-lg shadow-md shadow-brand-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
                 <span>▶</span> <span data-i18n="startRoutine">Rutini Başlat</span>
@@ -229,8 +249,11 @@
             <!-- Adımlar Listesi -->
             <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
                 <div class="flex items-center justify-between mb-3 px-1">
-                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400" data-i18n="yourSteps">Adımların</h2>
-                    <button onclick="restoreDefaults()" class="text-xs font-medium text-slate-400 hover:text-brand-600 transition-colors" data-i18n="defaults">
+                    <div class="flex items-center gap-1 min-w-0">
+                        <h2 id="routineTitle" class="text-base font-bold text-slate-700 break-words min-w-0">Sabah Akışım</h2>
+                        <button onclick="openRoutineForm(activeId)" class="w-9 h-9 shrink-0 text-slate-500 hover:text-brand-600 hover:bg-brand-50 rounded-lg" data-i18n-title="editRoutine" title="Rutini düzenle">✎</button>
+                    </div>
+                    <button id="defaultsBtn" onclick="restoreDefaults()" class="shrink-0 text-xs font-medium text-slate-400 hover:text-brand-600 transition-colors" data-i18n="defaults">
                         Varsayılana Dön
                     </button>
                 </div>
@@ -249,18 +272,17 @@
                 <h3 class="text-sm font-bold text-slate-700 px-1" data-i18n="newStep">Yeni Adım Ekle</h3>
                 <div class="flex gap-2">
                     <!-- Emoji: elle yazılır ya da alttan seçilir -->
-                    <input id="newStepEmoji" type="text" value="💧" aria-label="Emoji" autocomplete="off"
+                    <input id="newStepEmoji" type="text" value="✨" aria-label="Emoji" autocomplete="off"
                         onfocus="this.select()" oninput="keepOneEmoji(this)" onblur="restoreEmoji(this)"
                         class="w-14 shrink-0 text-center bg-slate-50 border border-slate-200 rounded-xl py-2.5 text-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
                     <!-- Adım Başlığı -->
                     <input id="newStepTitle" type="text" data-i18n-placeholder="stepPlaceholder" placeholder="Örn: İlacımı iç" required
                         class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
-                <div id="newEmojiPicks" class="flex flex-wrap gap-1"></div>
-                <p class="text-xs text-slate-500 px-1" data-i18n="emojiHint">Başka bir emoji için kutuya dokun ve klavyenden seç.</p>
+                <p class="text-xs text-slate-500 px-1" data-i18n="emojiHint">Emojiyi değiştirmek için üzerine dokun.</p>
                 <div class="flex gap-2 items-center">
                     <div class="flex-1 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <span class="text-xs font-semibold text-slate-500 mr-2" data-i18n="duration">Süre (dk):</span>
+                        <span class="text-xs font-semibold text-slate-500 mr-2 whitespace-nowrap" data-i18n="duration">Süre (dk):</span>
                         <input id="newStepDuration" type="number" min="1" max="120" value="5" required
                             class="w-full bg-transparent text-sm font-bold text-slate-800 focus:outline-none">
                     </div>
@@ -289,11 +311,10 @@
             { id: '6', emoji: '☕', title: 'Kahve & kısa kahvaltı', duration: 15 },
         ];
 
-        // Hızlı seçim için emojiler. Kutuya başka bir emoji de yazılabilir.
-        const QUICK_EMOJIS = ['💧', '🦷', '☕', '🍳', '💊', '🧘', '🚿', '👕', '🛏️', '📝', '🏃', '✨'];
-
         // Uygulama Durumu (State)
-        let steps = [];
+        let routines = [];      // [{ id, emoji, name, steps }]
+        let activeId = null;    // Ekrandaki rutin
+        let steps = [];         // Ekrandaki rutinin adımları
         let editingId = null;   // Düzenlenen adımın kimliği
         let editDraft = null;   // Henüz kaydedilmemiş { emoji, title, duration }
         let isRunning = false;
@@ -312,40 +333,40 @@
         const LOCALES = { tr: 'tr-TR', de: 'de-DE', en: 'en-GB' };
         const I18N = {
             tr: {
-                appName: 'Sabah Akışım', tagline: 'Adım adım, telaşsız başlangıç.',
+                appName: 'Rutinlerim', morningName: 'Sabah Akışım', newRoutine: '+ Yeni rutin', routineName: 'Rutinin adı', routinePlaceholder: 'Örn: Akşam rutini', editRoutine: 'Rutini düzenle', delRoutine: 'Rutini sil', sureDelete: 'Emin misin? Sil', tRoutineSaved: 'Rutin kaydedildi ✓', tRoutineDeleted: 'Rutin silindi', tagline: 'Adım adım, telaşsız başlangıç.',
                 total: 'Toplam Süre', start: 'Başlangıç', end: 'Bitiş', estEnd: 'Tahmini Bitiş', startNow: 'Şimdi Başla', started: 'Başladın',
                 min: '{n} dk', minLeft: '{n} dk kaldı', minutes: '{n} dakika',
                 stepOf: 'Adım {a} / {b}', backToList: 'Listeye Dön', running: 'Devam ediyor', paused: 'Duraklatıldı', overtime: 'Süre aşıldı',
-                pause: 'Duraklat', resume: 'Devam Et', plusOne: '+1 dk', plusOneTitle: '1 dakika ekle', done: 'Bitti ✓', skip: 'Bu adımı atla →', cheer: 'Harika!', tSkipped: 'Adım atlandı', next: 'Sıradaki:', lastStep: 'Bu son adım! 🎉',
-                greatJob: 'Harika İş Çıkardın!', greatJobText: 'Sabah rutinini tamamladın. Güne hazır ve odaklı başlayabilirsin.', reset: 'Yeni Bir Sabah İçin Sıfırla',
-                startRoutine: 'Rutini Başlat', yourSteps: 'Adımların', defaults: 'Varsayılana Dön', empty: 'Henüz adım eklemedin. Aşağıdan ilk adımını ekle!',
-                newStep: 'Yeni Adım Ekle', stepPlaceholder: 'Örn: İlacımı iç', stepName: 'Adım adı', emojiHint: 'Başka bir emoji için kutuya dokun ve klavyenden seç.', duration: 'Süre (dk):', add: '+ Ekle',
+                pause: 'Duraklat', resume: 'Devam Et', plusOne: '+1 dk', plusOneTitle: '1 dakika ekle', done: 'Bitti ✓', back: '← Önceki adım', skip: 'Atla →', cheer: 'Harika!', tSkipped: 'Adım atlandı', next: 'Sıradaki:', lastStep: 'Bu son adım! 🎉',
+                greatJob: 'Harika İş Çıkardın!', greatJobText: 'Rutinini tamamladın.', reset: 'Listeye dön',
+                startRoutine: 'Rutini Başlat', defaults: 'Varsayılana Dön', empty: 'Henüz adım eklemedin. Aşağıdan ilk adımını ekle!',
+                newStep: 'Yeni Adım Ekle', stepPlaceholder: 'Örn: İlacımı iç', stepName: 'Adım adı', emojiHint: 'Emojiyi değiştirmek için üzerine dokun.', duration: 'Süre (dk):', add: '+ Ekle',
                 up: 'Yukarı taşı', down: 'Aşağı taşı', edit: 'Düzenle', del: 'Sil', cancel: 'Vazgeç', save: 'Kaydet', soundToggle: 'Sesi Aç/Kapat',
                 tAdded: 'Adım eklendi ✓', tUpdated: 'Adım güncellendi ✓', tDeleted: 'Adım silindi', tDefaults: 'Varsayılan adımlar yüklendi',
                 tTimeup: 'Süre doldu! Hazırsan "Bitti"ye bas.', tPlusOne: '+1 dakika eklendi', tSoundOn: 'Sesli uyarılar açıldı', tSoundOff: 'Sesli uyarılar kapatıldı'
             },
             de: {
-                appName: 'Mein Morgen', tagline: 'Schritt für Schritt, ganz ohne Hektik.',
+                appName: 'Meine Routinen', morningName: 'Mein Morgen', newRoutine: '+ Neue Routine', routineName: 'Name der Routine', routinePlaceholder: 'z. B. Abendroutine', editRoutine: 'Routine bearbeiten', delRoutine: 'Routine löschen', sureDelete: 'Wirklich löschen?', tRoutineSaved: 'Routine gespeichert ✓', tRoutineDeleted: 'Routine gelöscht', tagline: 'Schritt für Schritt, ganz ohne Hektik.',
                 total: 'Dauer', start: 'Start', end: 'Ende', estEnd: 'Fertig um ca.', startNow: 'Start jetzt', started: 'Gestartet',
                 min: '{n} Min.', minLeft: 'noch {n} Min.', minutes: '{n} Min.',
                 stepOf: 'Schritt {a} / {b}', backToList: 'Zur Liste', running: 'Läuft', paused: 'Pausiert', overtime: 'Zeit überschritten',
-                pause: 'Pause', resume: 'Weiter', plusOne: '+1 Min.', plusOneTitle: '1 Minute hinzufügen', done: 'Fertig ✓', skip: 'Schritt überspringen →', cheer: 'Super!', tSkipped: 'Schritt übersprungen', next: 'Als Nächstes:', lastStep: 'Das ist der letzte Schritt! 🎉',
-                greatJob: 'Gut gemacht!', greatJobText: 'Du hast deine Morgenroutine geschafft und kannst in den Tag starten.', reset: 'Für den nächsten Morgen zurücksetzen',
-                startRoutine: 'Routine starten', yourSteps: 'Deine Schritte', defaults: 'Zurück zum Standard', empty: 'Noch keine Schritte. Füge unten deinen ersten hinzu!',
-                newStep: 'Neuer Schritt', stepPlaceholder: 'z. B. Medikament nehmen', stepName: 'Name des Schritts', emojiHint: 'Für ein anderes Emoji tippe in das Feld und wähle es auf deiner Tastatur.', duration: 'Dauer (Min.):', add: '+ Hinzufügen',
+                pause: 'Pause', resume: 'Weiter', plusOne: '+1 Min.', plusOneTitle: '1 Minute hinzufügen', done: 'Fertig ✓', back: '← Zurück', skip: 'Überspringen →', cheer: 'Super!', tSkipped: 'Schritt übersprungen', next: 'Als Nächstes:', lastStep: 'Das ist der letzte Schritt! 🎉',
+                greatJob: 'Gut gemacht!', greatJobText: 'Du hast deine Routine geschafft.', reset: 'Zurück zur Liste',
+                startRoutine: 'Routine starten', defaults: 'Zurück zum Standard', empty: 'Noch keine Schritte. Füge unten deinen ersten hinzu!',
+                newStep: 'Neuer Schritt', stepPlaceholder: 'z. B. Medikament nehmen', stepName: 'Name des Schritts', emojiHint: 'Tippe auf das Emoji, um es zu ändern.', duration: 'Dauer (Min.):', add: '+ Hinzufügen',
                 up: 'Nach oben', down: 'Nach unten', edit: 'Bearbeiten', del: 'Löschen', cancel: 'Abbrechen', save: 'Speichern', soundToggle: 'Ton an/aus',
                 tAdded: 'Schritt hinzugefügt ✓', tUpdated: 'Schritt geändert ✓', tDeleted: 'Schritt gelöscht', tDefaults: 'Standardschritte geladen',
                 tTimeup: 'Die Zeit ist um! Tippe auf „Fertig“, wenn du so weit bist.', tPlusOne: '1 Minute hinzugefügt', tSoundOn: 'Töne eingeschaltet', tSoundOff: 'Töne ausgeschaltet'
             },
             en: {
-                appName: 'My Morning', tagline: 'Step by step, without the rush.',
+                appName: 'My Routines', morningName: 'My Morning', newRoutine: '+ New routine', routineName: 'Routine name', routinePlaceholder: 'e.g. Evening routine', editRoutine: 'Edit routine', delRoutine: 'Delete routine', sureDelete: 'Really delete?', tRoutineSaved: 'Routine saved ✓', tRoutineDeleted: 'Routine deleted', tagline: 'Step by step, without the rush.',
                 total: 'Total time', start: 'Start', end: 'End', estEnd: 'Done by', startNow: 'Start now', started: 'Started',
                 min: '{n} min', minLeft: '{n} min left', minutes: '{n} min',
                 stepOf: 'Step {a} / {b}', backToList: 'Back to list', running: 'Running', paused: 'Paused', overtime: 'Over time',
-                pause: 'Pause', resume: 'Resume', plusOne: '+1 min', plusOneTitle: 'Add 1 minute', done: 'Done ✓', skip: 'Skip this step →', cheer: 'Nice!', tSkipped: 'Step skipped', next: 'Next:', lastStep: 'This is the last step! 🎉',
-                greatJob: 'Well done!', greatJobText: 'You finished your morning routine and are ready for the day.', reset: 'Reset for the next morning',
-                startRoutine: 'Start routine', yourSteps: 'Your steps', defaults: 'Restore defaults', empty: 'No steps yet. Add your first one below!',
-                newStep: 'Add a step', stepPlaceholder: 'e.g. Take my medicine', stepName: 'Step name', emojiHint: 'For another emoji, tap the box and pick one on your keyboard.', duration: 'Duration (min):', add: '+ Add',
+                pause: 'Pause', resume: 'Resume', plusOne: '+1 min', plusOneTitle: 'Add 1 minute', done: 'Done ✓', back: '← Back', skip: 'Skip →', cheer: 'Nice!', tSkipped: 'Step skipped', next: 'Next:', lastStep: 'This is the last step! 🎉',
+                greatJob: 'Well done!', greatJobText: 'You finished your routine.', reset: 'Back to the list',
+                startRoutine: 'Start routine', defaults: 'Restore defaults', empty: 'No steps yet. Add your first one below!',
+                newStep: 'Add a step', stepPlaceholder: 'e.g. Take my medicine', stepName: 'Step name', emojiHint: 'Tap the emoji to change it.', duration: 'Duration (min):', add: '+ Add',
                 up: 'Move up', down: 'Move down', edit: 'Edit', del: 'Delete', cancel: 'Cancel', save: 'Save', soundToggle: 'Sound on/off',
                 tAdded: 'Step added ✓', tUpdated: 'Step updated ✓', tDeleted: 'Step deleted', tDefaults: 'Default steps loaded',
                 tTimeup: 'Time is up! Tap "Done" when you are ready.', tPlusOne: '1 minute added', tSoundOn: 'Sounds on', tSoundOff: 'Sounds off'
@@ -398,7 +419,6 @@
         window.onload = function() {
             loadSteps();
             applyLang();
-            renderEmojiPicks('newEmojiPicks', 'newStepEmoji');
             // Her 10 saniyede bir "şimdi başlarsan bitiş saati" bilgisini güncelle
             clockInterval = setInterval(updateTimeSummary, 10000);
         };
@@ -409,23 +429,23 @@
                 const savedLang = localStorage.getItem('sabah_akisim_lang');
                 if (I18N[savedLang]) lang = savedLang;
             } catch (e) {}
+            loadRoutineData({ steps: DEFAULT_STEPS });
             try {
-                const saved = localStorage.getItem('sabah_akisim_steps');
+                const saved = localStorage.getItem('sabah_akisim_routines');
+                const old = localStorage.getItem('sabah_akisim_steps'); // Tek rutinli sürümden kalan kayıt
                 if (saved) {
-                    steps = JSON.parse(saved);
-                } else {
-                    steps = [...DEFAULT_STEPS];
-                    saveSteps();
+                    loadRoutineData(JSON.parse(saved));
+                } else if (old) {
+                    loadRoutineData({ steps: JSON.parse(old) });
                 }
-            } catch (e) {
-                steps = [...DEFAULT_STEPS];
-            }
+            } catch (e) {}
         }
 
         // localStorage'a kaydet
         function saveSteps() {
+            activeRoutine().steps = steps;
             try {
-                localStorage.setItem('sabah_akisim_steps', JSON.stringify(steps));
+                localStorage.setItem('sabah_akisim_routines', JSON.stringify({ routines, activeId }));
             } catch (e) {
                 console.warn('Kayıt yapılamadı:', e);
             }
@@ -539,6 +559,134 @@
             return el.innerHTML;
         }
 
+        // --- RUTİNLER ---
+
+        let routineFormId = null; // null: kapalı, 'new': yeni rutin, yoksa düzenlenen rutinin kimliği
+
+        function activeRoutine() {
+            return routines.find(r => r.id === activeId);
+        }
+
+        function cleanSteps(list) {
+            return list.map(({ id, emoji, title, duration }) => ({ id, emoji, title, duration }));
+        }
+
+        function cleanRoutines(list) {
+            return list.map(r => ({ id: r.id, emoji: r.emoji, name: r.name, steps: cleanSteps(r.steps || []) }));
+        }
+
+        // Yeni kayıtta routines vardır, eski kayıtta yalnızca sabah adımları
+        function loadRoutineData(data) {
+            if (Array.isArray(data.routines) && data.routines.length > 0) {
+                routines = cleanRoutines(data.routines);
+            } else if (Array.isArray(data.steps)) {
+                routines = [{ id: 'morning', emoji: '☀️', name: I18N.tr.morningName, steps: cleanSteps(data.steps) }];
+            }
+            activeId = routines.some(r => r.id === data.activeId) ? data.activeId : routines[0].id;
+            steps = activeRoutine().steps;
+        }
+
+        // Adı değiştirilmemiş sabah rutini seçili dilde görünür
+        function routineName(routine) {
+            const untouched = routine.id === 'morning' && Object.values(I18N).some(l => l.morningName === routine.name);
+            return untouched ? t('morningName') : routine.name;
+        }
+
+        function renderRoutines() {
+            const active = activeRoutine();
+            document.getElementById('appEmoji').textContent = active.emoji;
+            document.getElementById('routineTitle').textContent = routineName(active);
+            document.getElementById('defaultsBtn').classList.toggle('hidden', activeId !== 'morning');
+
+            const chip = (label, isActive, onclick) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = label;
+                btn.className = 'max-w-full min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold border break-words transition-colors ' + (isActive
+                    ? 'bg-slate-800 border-slate-800 text-white'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50');
+                if (isActive) btn.setAttribute('aria-current', 'true');
+                btn.onclick = onclick;
+                return btn;
+            };
+            document.getElementById('routineBar').replaceChildren(
+                ...routines.map(r => chip(`${r.emoji} ${routineName(r)}`, r.id === activeId, () => selectRoutine(r.id))),
+                chip(t('newRoutine'), false, () => openRoutineForm('new'))
+            );
+        }
+
+        function selectRoutine(id) {
+            if (id === activeId) return;
+            activeId = id;
+            steps = activeRoutine().steps;
+            editingId = null;
+            editDraft = null;
+            closeRoutineForm();
+            saveSteps();
+            renderSteps();
+            updateTimeSummary();
+        }
+
+        function openRoutineForm(id) {
+            routineFormId = id;
+            const routine = routines.find(r => r.id === id);
+            const emoji = document.getElementById('routineEmoji');
+            emoji.value = routine ? routine.emoji : emoji.defaultValue;
+            emoji.dataset.last = emoji.value;
+            document.getElementById('routineName').value = routine ? routineName(routine) : '';
+            const del = document.getElementById('deleteRoutineBtn');
+            del.textContent = t('delRoutine');
+            del.dataset.sure = '';
+            del.classList.toggle('hidden', !routine || routines.length < 2);
+            const form = document.getElementById('routineForm');
+            form.classList.remove('hidden');
+            form.classList.add('flex');
+            document.getElementById('routineName').focus();
+        }
+
+        function closeRoutineForm() {
+            routineFormId = null;
+            const form = document.getElementById('routineForm');
+            form.classList.remove('flex');
+            form.classList.add('hidden');
+        }
+
+        function saveRoutine(e) {
+            e.preventDefault();
+            const emojiInput = document.getElementById('routineEmoji');
+            restoreEmoji(emojiInput);
+            const emoji = emojiInput.value;
+            const name = document.getElementById('routineName').value.trim();
+            if (!name) return;
+            const routine = routines.find(r => r.id === routineFormId);
+            if (routine) {
+                routine.emoji = emoji;
+                routine.name = name;
+                closeRoutineForm();
+                saveSteps();
+                renderSteps();
+            } else {
+                const id = Date.now().toString();
+                routines.push({ id, emoji, name, steps: [] });
+                selectRoutine(id);
+            }
+            showToast(t('tRoutineSaved'));
+        }
+
+        // İlk dokunuş sorar, ikincisi siler
+        function deleteRoutine() {
+            const btn = document.getElementById('deleteRoutineBtn');
+            if (!btn.dataset.sure) {
+                btn.dataset.sure = 'yes';
+                btn.textContent = t('sureDelete');
+                return;
+            }
+            if (routines.length < 2) return;
+            routines = routines.filter(r => r.id !== routineFormId);
+            selectRoutine(routines[0].id);
+            showToast(t('tRoutineDeleted'));
+        }
+
         // --- EMOJİ SEÇİMİ ---
 
         function isEmoji(text) {
@@ -559,23 +707,6 @@
 
         function restoreEmoji(input) {
             if (!input.value) input.value = input.dataset.last || input.defaultValue || '✨';
-        }
-
-        function renderEmojiPicks(boxId, inputId) {
-            const box = document.getElementById(boxId);
-            box.replaceChildren(...QUICK_EMOJIS.map(emoji => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.textContent = emoji;
-                btn.className = 'w-10 h-10 rounded-xl text-lg hover:bg-slate-100 transition-colors';
-                btn.onclick = () => {
-                    const input = document.getElementById(inputId);
-                    input.value = emoji;
-                    input.dataset.last = emoji;
-                    input.dispatchEvent(new Event('input', { bubbles: true }));
-                };
-                return btn;
-            }));
         }
 
         // --- ADIM DÜZENLEME ---
@@ -627,7 +758,6 @@
                         <input id="editTitle" type="text" aria-label="${t('stepName')}" required
                             class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
-                    <div id="editEmojiPicks" class="flex flex-wrap gap-1"></div>
                     <label class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
                         <span class="text-xs font-semibold text-slate-500 mr-2 shrink-0">${t('duration')}</span>
                         <input id="editDuration" type="number" min="1" max="120" required class="w-full bg-transparent text-base font-bold text-slate-800 focus:outline-none">
@@ -647,6 +777,7 @@
 
         // Adım Listesini Çiz
         function renderSteps() {
+            renderRoutines();
             const listEl = document.getElementById('stepsList');
             const emptyMsg = document.getElementById('emptyListMsg');
             const startBtn = document.getElementById('startRoutineBtn');
@@ -669,7 +800,6 @@
                 if (step.id === editingId) {
                     renderEditRow(li);
                     listEl.appendChild(li);
-                    renderEmojiPicks('editEmojiPicks', 'editEmoji');
                     return;
                 }
                 li.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100/80 border border-slate-100 transition-colors';
@@ -720,6 +850,8 @@
             updateTimeSummary();
 
             titleInput.value = '';
+            emojiInput.value = emojiInput.defaultValue;
+            emojiInput.dataset.last = emojiInput.defaultValue;
             durationInput.value = '5';
             showToast(t('tAdded'));
         }
@@ -799,6 +931,8 @@
             document.getElementById('stepCounterBadge').textContent = t('stepOf', { a: currentStepIndex + 1, b: steps.length });
             document.getElementById('activeStepEmoji').textContent = step.emoji;
             document.getElementById('activeStepTitle').textContent = stepTitle(step);
+
+            document.getElementById('backBtn').disabled = currentStepIndex === 0;
 
             const next = steps[currentStepIndex + 1];
             document.getElementById('nextStepText').textContent = next
@@ -880,6 +1014,14 @@
         function skipCurrentStep() {
             showToast(t('tSkipped'));
             goToNextStep();
+        }
+
+        // Önceki adım tam süresiyle yeniden başlar
+        function previousStep() {
+            if (currentStepIndex === 0) return;
+            currentStepIndex--;
+            loadCurrentStep();
+            updateTimeSummary();
         }
 
         function goToNextStep() {

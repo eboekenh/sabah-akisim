@@ -1,6 +1,6 @@
 # Sabah Akışım
 
-A morning routine timer in Turkish, German and English. It walks you through your morning one step at a time, with a countdown for each step and an estimated finish time.
+A routine timer in Turkish, German and English. It started with my morning routine and now holds as many routines as you like. It walks you through a routine one step at a time, with a countdown for each step and an estimated finish time.
 
 Live demo: https://sabah-akisim.netlify.app
 
@@ -10,14 +10,15 @@ A list of tasks does not tell you when you will be done. This page always shows 
 
 ## Features
 
+- Several routines, each with its own name, emoji and steps
 - Add, edit, delete and reorder steps, each with a duration and any emoji you like
 - Turkish, German and English. The default steps are translated, your own steps stay as you wrote them
 - Focus view with one step, a circular countdown and a preview of the next step
-- Pause, add one minute, skip a step, or finish it early
+- Pause, add one minute, skip a step, go back, or finish early
 - A short tune and animation when a step is done
 - The estimated finish time updates while you work
 - Sounds can be turned off
-- Steps and language are saved in the browser
+- Routines and language are saved in the browser
 
 ## Decisions and lessons
 
