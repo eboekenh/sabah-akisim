@@ -2,6 +2,8 @@
 
 A morning routine timer in Turkish, German and English. It walks you through your morning one step at a time, with a countdown for each step and an estimated finish time.
 
+Live demo: https://sabah-akisim.netlify.app
+
 ## Why
 
 A list of tasks does not tell you when you will be done. This page always shows three things: how long the routine takes, when you started and when you will finish.
