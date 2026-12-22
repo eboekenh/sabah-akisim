@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabah Akışım</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for gentle sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        },
+                        warm: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Dairesel sayaç animasyonu */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.5s linear;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        /* Özel scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-4 sm:p-6 md:p-8 font-sans antialiased">
+
+    <!-- Ana Uygulama Kapsayıcısı -->
+    <div class="w-full max-w-md mx-auto flex flex-col gap-5">
+
+        <!-- Üst Başlık ve Ses Kontrolü -->
+        <header class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-slate-800 flex items-center gap-2">
+                    <span class="text-2xl">☀️</span> Sabah Akışım
+                </h1>
+                <p class="text-xs font-medium text-slate-500 mt-0.5">Adım adım, telaşsız başlangıç.</p>
+            </div>
+            <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-full bg-white border border-slate-200 shadow-sm text-slate-600 hover:bg-slate-50 transition-colors" title="Sesi Aç/Kapat">
+                <span id="soundIcon" class="text-lg">🔔</span>
+            </button>
+        </header>
+
+        <!-- Özet Zaman Kartı (Toplam süre, başlangıç, bitiş) -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80">
+            <div class="grid grid-cols-3 gap-3 text-center divide-x divide-slate-100">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Toplam Süre</p>
+                    <p id="totalDurationDisplay" class="text-xl font-bold text-slate-800 mt-1">0 dk</p>
+                </div>
+                <div>
+                    <p id="startTimeLabel" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Başlangıç</p>
+                    <p id="startTimeDisplay" class="text-xl font-bold text-brand-600 mt-1">--:--</p>
+                </div>
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tahmini Bitiş</p>
+                    <p id="endTimeDisplay" class="text-xl font-bold text-amber-600 mt-1">--:--</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ODAK MODU (Rutin Çalışırken Görünür) -->
+        <section id="focusView" class="hidden bg-white rounded-3xl p-6 shadow-lg border-2 border-brand-500/20 flex flex-col items-center text-center relative overflow-hidden">
+            <!-- İlerleme Çubuğu (Üstte İnce) -->
+            <div class="absolute top-0 left-0 right-0 h-1.5 bg-slate-100">
+                <div id="overallProgressBar" class="h-full bg-brand-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div class="w-full flex justify-between items-center mt-2 mb-4">
+                <span id="stepCounterBadge" class="text-xs font-bold uppercase tracking-wider bg-brand-50 text-brand-700 px-3 py-1 rounded-full">
+                    Adım 1 / 5
+                </span>
+                <button onclick="exitFocusMode()" class="text-xs font-semibold text-slate-400 hover:text-slate-600 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors">
+                    Listeye Dön
+                </button>
+            </div>
+
+            <!-- Aktif Adım İkon ve Başlığı -->
+            <div id="activeStepEmoji" class="text-5xl mb-2 transition-transform duration-300">💧</div>
+            <h2 id="activeStepTitle" class="text-2xl font-extrabold text-slate-800 mb-6">Su İç</h2>
+
+            <!-- Dairesel Geri Sayım Sayacı -->
+            <div class="relative w-52 h-52 flex items-center justify-center mb-6">
+                <svg class="w-full h-full" viewBox="0 0 120 120">
+                    <!-- Arka plan çemberi -->
+                    <circle class="text-slate-100" stroke-width="8" stroke="currentColor" fill="transparent" r="52" cx="60" cy="60"/>
+                    <!-- İlerleme çemberi -->
+                    <circle id="timerCircle" class="progress-ring__circle text-brand-500" stroke-width="8" stroke-linecap="round" stroke="currentColor" fill="transparent" r="52" cx="60" cy="60"
+                        stroke-dasharray="326.72" stroke-dashoffset="0"/>
+                </svg>
+                <div class="absolute flex flex-col items-center">
+                    <span id="timerText" class="text-4xl font-extrabold tabular-nums text-slate-800">02:00</span>
+                    <span id="timerStatusText" class="text-xs font-medium text-slate-400 mt-1">Devam ediyor</span>
+                </div>
+            </div>
+
+            <!-- Kontrol Butonları -->
+            <div class="w-full flex items-center justify-center gap-3">
+                <button onclick="addExtraMinute()" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors" title="1 dakika ekle">
+                    +1 dk
+                </button>
+                <button id="pauseResumeBtn" onclick="toggleTimerPause()" class="flex-1 py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-base shadow-sm transition-all active:scale-95">
+                    Duraklat
+                </button>
+                <button onclick="completeCurrentStep()" class="flex-1 py-3.5 px-4 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-base shadow-sm transition-all active:scale-95">
+                    Bitti ✓
+                </button>
+            </div>
+
+            <!-- Sıradaki Adım Önizleme -->
+            <div id="nextStepPreview" class="w-full mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-sm text-slate-500">
+                <span class="font-medium">Sıradaki:</span>
+                <span id="nextStepText" class="font-semibold text-slate-700">--</span>
+            </div>
+        </section>
+
+        <!-- KUTLAMA EKRANI (Tüm adımlar bitince görünür) -->
+        <section id="completeView" class="hidden bg-white rounded-3xl p-8 shadow-sm border border-brand-200 text-center flex flex-col items-center">
+            <div class="text-6xl mb-4 animate-bounce">🎉</div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Harika İş Çıkardın!</h2>
+            <p class="text-slate-500 mt-2 text-sm">Sabah rutinini tamamladın. Güne hazır ve odaklı başlayabilirsin.</p>
+            <div class="mt-6 w-full bg-slate-50 rounded-2xl p-4 flex justify-around text-sm">
+                <div>
+                    <span class="block text-slate-400 text-xs font-semibold uppercase">Başlangıç</span>
+                    <span id="summaryStart" class="font-bold text-slate-800">--:--</span>
+                </div>
+                <div>
+                    <span class="block text-slate-400 text-xs font-semibold uppercase">Bitiş</span>
+                    <span id="summaryEnd" class="font-bold text-brand-600">--:--</span>
+                </div>
+            </div>
+            <button onclick="resetRoutine()" class="mt-6 w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold transition-all active:scale-95">
+                Yeni Bir Sabah İçin Sıfırla
+            </button>
+        </section>
+
+        <!-- LİSTE VE DÜZENLEME MODU -->
+        <section id="listView" class="flex flex-col gap-4">
+            
+            <!-- Başlat Butonu -->
+            <button id="startRoutineBtn" onclick="startRoutine()" class="w-full py-4 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-lg shadow-md shadow-brand-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                <span>▶</span> Rutini Başlat
+            </button>
+
+            <!-- Adımlar Listesi -->
+            <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Adımların</h2>
+                    <button onclick="restoreDefaults()" class="text-xs font-medium text-slate-400 hover:text-brand-600 transition-colors">
+                        Varsayılana Dön
+                    </button>
+                </div>
+
+                <ul id="stepsList" class="flex flex-col gap-2.5">
+                    <!-- JS ile doldurulacak -->
+                </ul>
+
+                <div id="emptyListMsg" class="hidden text-center py-6 text-slate-400 text-sm">
+                    Henüz adım eklemedin. Aşağıdan ilk adımını ekle!
+                </div>
+            </div>
+
+            <!-- Yeni Adım Ekleme Formu -->
+            <form id="addStepForm" onsubmit="handleAddStep(event)" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex flex-col gap-3">
+                <h3 class="text-sm font-bold text-slate-700 px-1">Yeni Adım Ekle</h3>
+                <div class="flex gap-2">
+                    <!-- Emoji Seçici -->
+                    <select id="newStepEmoji" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2.5 text-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="💧">💧</option>
+                        <option value="🦷">🦷</option>
+                        <option value="☕">☕</option>
+                        <option value="🍳">🍳</option>
+                        <option value="💊">💊</option>
+                        <option value="🧘">🧘</option>
+                        <option value="🚿">🚿</option>
+                        <option value="👕">👕</option>
+                        <option value="🛏️">🛏️</option>
+                        <option value="📝">📝</option>
+                        <option value="🏃">🏃</option>
+                        <option value="✨">✨</option>
+                    </select>
+                    <!-- Adım Başlığı -->
+                    <input id="newStepTitle" type="text" placeholder="Örn: İlacımı iç" required
+                        class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="flex gap-2 items-center">
+                    <div class="flex-1 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        <span class="text-xs font-semibold text-slate-500 mr-2">Süre (dk):</span>
+                        <input id="newStepDuration" type="number" min="1" max="120" value="5" required
+                            class="w-full bg-transparent text-sm font-bold text-slate-800 focus:outline-none">
+                    </div>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-all active:scale-95">
+                        + Ekle
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </div>
+
+    <!-- Bildirim Toast Kutusu (Alert yerine) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-5 py-3 rounded-2xl text-sm font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        Mesaj
+    </div>
+
+    <script>
+        // Varsayılan sabah rutini
+        const DEFAULT_STEPS = [
+            { id: '1', emoji: '💧', title: 'Bir bardak su iç', duration: 2 },
+            { id: '2', emoji: '💊', title: 'İlaç / Vitamin al', duration: 1 },
+            { id: '3', emoji: '🛏️', title: 'Yatağı topla', duration: 3 },
+            { id: '4', emoji: '🦷', title: 'Yüz yıka & diş fırçala', duration: 5 },
+            { id: '5', emoji: '👕', title: 'Giyin', duration: 5 },
+            { id: '6', emoji: '☕', title: 'Kahve & kısa kahvaltı', duration: 15 },
+        ];
+
+        // Uygulama Durumu (State)
+        let steps = [];
+        let isRunning = false;
+        let isPaused = false;
+        let currentStepIndex = 0;
+        let remainingSeconds = 0;
+        let currentStepTotalSeconds = 0;
+        let routineStartTime = null; // Başlangıç Date nesnesi
+        let timerInterval = null;
+        let clockInterval = null;
+        let soundEnabled = true;
+
+        // Dairesel sayaç çevresi (r = 52 -> 2 * pi * 52 ≈ 326.72)
+        const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 52;
+
+        // Sayfa Yüklendiğinde
+        window.onload = function() {
+            loadSteps();
+            renderSteps();
+            updateTimeSummary();
+            // Her 10 saniyede bir "şimdi başlarsan bitiş saati" bilgisini güncelle
+            clockInterval = setInterval(updateTimeSummary, 10000);
+        };
+
+        // localStorage'dan adımları yükle
+        function loadSteps() {
+            try {
+                const saved = localStorage.getItem('sabah_akisim_steps');
+                if (saved) {
+                    steps = JSON.parse(saved);
+                } else {
+                    steps = [...DEFAULT_STEPS];
+                    saveSteps();
+                }
+            } catch (e) {
+                steps = [...DEFAULT_STEPS];
+            }
+        }
+
+        // localStorage'a kaydet
+        function saveSteps() {
+            try {
+                localStorage.setItem('sabah_akisim_steps', JSON.stringify(steps));
+            } catch (e) {
+                console.warn('Kayıt yapılamadı:', e);
+            }
+        }
+
+        // Saat formatlama (SS:DD)
+        function formatClock(date) {
+            return date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Saniye formatlama (DD:SS)
+        function formatTimer(totalSec) {
+            const absSec = Math.abs(totalSec);
+            const mins = Math.floor(absSec / 60);
+            const secs = absSec % 60;
+            const sign = totalSec < 0 ? '+' : '';
+            return `${sign}${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Toast mesajı göster
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // Ses efekti (Tone.js)
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth().toDestination();
+                if (type === 'complete') {
+                    synth.triggerAttackRelease('C5', '8n');
+                    setTimeout(() => synth.triggerAttackRelease('E5', '8n'), 120);
+                } else if (type === 'timeup') {
+                    synth.triggerAttackRelease('A4', '4n');
+                    setTimeout(() => synth.triggerAttackRelease('A4', '4n'), 300);
+                } else if (type === 'finish') {
+                    synth.triggerAttackRelease('C5', '8n');
+                    setTimeout(() => synth.triggerAttackRelease('E5', '8n'), 120);
+                    setTimeout(() => synth.triggerAttackRelease('G5', '4n'), 240);
+                }
+            } catch (e) {
+                // Tarayıcı ses engelini yoksay
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔔' : '🔕';
+            showToast(soundEnabled ? 'Sesli uyarılar açıldı' : 'Sesli uyarılar kapatıldı');
+        }
+
+        // Üstteki Toplam Süre / Başlangıç / Bitiş özetini güncelle
+        function updateTimeSummary() {
+            const totalDurationDisplay = document.getElementById('totalDurationDisplay');
+            const startTimeDisplay = document.getElementById('startTimeDisplay');
+            const startTimeLabel = document.getElementById('startTimeLabel');
+            const endTimeDisplay = document.getElementById('endTimeDisplay');
+
+            if (steps.length === 0) {
+                totalDurationDisplay.textContent = '0 dk';
+                startTimeDisplay.textContent = '--:--';
+                endTimeDisplay.textContent = '--:--';
+                return;
+            }
+
+            if (isRunning) {
+                // Çalışıyorken: Kalan süreye göre tahmini bitiş
+                let remainingFutureSeconds = 0;
+                for (let i = currentStepIndex + 1; i < steps.length; i++) {
+                    remainingFutureSeconds += steps[i].duration * 60;
+                }
+                const currentRem = Math.max(0, remainingSeconds);
+                const totalRemMinutes = Math.ceil((currentRem + remainingFutureSeconds) / 60);
+
+                totalDurationDisplay.textContent = `${totalRemMinutes} dk kaldı`;
+                startTimeLabel.textContent = 'Başladın';
+                startTimeDisplay.textContent = formatClock(routineStartTime);
+
+                const estimatedEnd = new Date(Date.now() + (currentRem + remainingFutureSeconds) * 1000);
+                endTimeDisplay.textContent = formatClock(estimatedEnd);
+            } else {
+                // Beklerken: Şimdi başlarsan ne zaman biter?
+                const totalMinutes = steps.reduce((sum, s) => sum + Number(s.duration), 0);
+                const now = new Date();
+                const estimatedEnd = new Date(now.getTime() + totalMinutes * 60000);
+
+                totalDurationDisplay.textContent = `${totalMinutes} dk`;
+                startTimeLabel.textContent = 'Şimdi Başla';
+                startTimeDisplay.textContent = formatClock(now);
+                endTimeDisplay.textContent = formatClock(estimatedEnd);
+            }
+        }
+
+        // Adım Listesini Çiz
+        function renderSteps() {
+            const listEl = document.getElementById('stepsList');
+            const emptyMsg = document.getElementById('emptyListMsg');
+            const startBtn = document.getElementById('startRoutineBtn');
+
+            listEl.innerHTML = '';
+
+            if (steps.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                startBtn.disabled = true;
+                startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            startBtn.disabled = false;
+            startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            steps.forEach((step, index) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100/80 border border-slate-100 transition-colors';
+                li.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <span class="w-8 h-8 rounded-xl bg-white shadow-sm flex items-center justify-center text-lg shrink-0">${step.emoji}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-slate-800 text-sm truncate">${step.title}</p>
+                            <p class="text-xs font-medium text-slate-400">${step.duration} dakika</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="moveStep(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="p-1.5 text-slate-400 hover:text-slate-700 disabled:opacity-25 rounded-lg" title="Yukarı taşı">↑</button>
+                        <button onclick="moveStep(${index}, 1)" ${index === steps.length - 1 ? 'disabled' : ''} class="p-1.5 text-slate-400 hover:text-slate-700 disabled:opacity-25 rounded-lg" title="Aşağı taşı">↓</button>
+                        <button onclick="deleteStep('${step.id}')" class="p-1.5 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg ml-1" title="Sil">✕</button>
+                    </div>
+                `;
+                listEl.appendChild(li);
+            });
+        }
+
+        // Yeni adım ekle
+        function handleAddStep(e) {
+            e.preventDefault();
+            const emoji = document.getElementById('newStepEmoji').value;
+            const titleInput = document.getElementById('newStepTitle');
+            const durationInput = document.getElementById('newStepDuration');
+
+            const title = titleInput.value.trim();
+            const duration = parseInt(durationInput.value, 10);
+
+            if (!title || isNaN(duration) || duration < 1) return;
+
+            steps.push({
+                id: Date.now().toString(),
+                emoji,
+                title,
+                duration
+            });
+
+            saveSteps();
+            renderSteps();
+            updateTimeSummary();
+
+            titleInput.value = '';
+            durationInput.value = '5';
+            showToast('Adım eklendi ✓');
+        }
+
+        // Adım sil
+        function deleteStep(id) {
+            steps = steps.filter(s => s.id !== id);
+            saveSteps();
+            renderSteps();
+            updateTimeSummary();
+            showToast('Adım silindi');
+        }
+
+        // Adım sıralaması değiştir
+        function moveStep(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= steps.length) return;
+            const temp = steps[index];
+            steps[index] = steps[newIndex];
+            steps[newIndex] = temp;
+            saveSteps();
+            renderSteps();
+        }
+
+        // Varsayılanlara dön
+        function restoreDefaults() {
+            steps = [...DEFAULT_STEPS];
+            saveSteps();
+            renderSteps();
+            updateTimeSummary();
+            showToast('Varsayılan adımlar yüklendi');
+        }
+
+        // --- ODAK MODU VE SAYAÇ MANTIĞI ---
+
+        function startRoutine() {
+            if (steps.length === 0) return;
+            isRunning = true;
+            isPaused = false;
+            currentStepIndex = 0;
+            routineStartTime = new Date();
+
+            document.getElementById('listView').classList.add('hidden');
+            document.getElementById('completeView').classList.add('hidden');
+            document.getElementById('focusView').classList.remove('hidden');
+
+            loadCurrentStep();
+            startTimerLoop();
+            updateTimeSummary();
+        }
+
+        function loadCurrentStep() {
+            const step = steps[currentStepIndex];
+            currentStepTotalSeconds = step.duration * 60;
+            remainingSeconds = currentStepTotalSeconds;
+
+            document.getElementById('stepCounterBadge').textContent = `Adım ${currentStepIndex + 1} / ${steps.length}`;
+            document.getElementById('activeStepEmoji').textContent = step.emoji;
+            document.getElementById('activeStepTitle').textContent = step.title;
+
+            // Genel ilerleme çubuğu
+            const progressPercent = (currentStepIndex / steps.length) * 100;
+            document.getElementById('overallProgressBar').style.width = `${progressPercent}%`;
+
+            // Sıradaki adım önizlemesi
+            const nextEl = document.getElementById('nextStepText');
+            if (currentStepIndex + 1 < steps.length) {
+                const next = steps[currentStepIndex + 1];
+                nextEl.textContent = `${next.emoji} ${next.title} (${next.duration} dk)`;
+            } else {
+                nextEl.textContent = 'Bu son adım! 🎉';
+            }
+
+            // Buton ve renkleri sıfırla
+            isPaused = false;
+            document.getElementById('pauseResumeBtn').textContent = 'Duraklat';
+            document.getElementById('timerStatusText').textContent = 'Devam ediyor';
+            document.getElementById('timerCircle').classList.remove('text-rose-500');
+            document.getElementById('timerCircle').classList.add('text-brand-500');
+
+            updateTimerUI();
+        }
+
+        function startTimerLoop() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (isPaused) return;
+                remainingSeconds--;
+                updateTimerUI();
+                updateTimeSummary();
+
+                if (remainingSeconds === 0) {
+                    playSound('timeup');
+                    showToast('Süre doldu! Hazırsan "Bitti"ye bas.');
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const timerText = document.getElementById('timerText');
+            const circle = document.getElementById('timerCircle');
+            const statusText = document.getElementById('timerStatusText');
+
+            timerText.textContent = formatTimer(remainingSeconds);
+
+            if (remainingSeconds < 0) {
+                // Süre aşıldıysa kırmızıya dön
+                circle.classList.remove('text-brand-500');
+                circle.classList.add('text-rose-500');
+                circle.style.strokeDashoffset = 0;
+                timerText.classList.add('text-rose-600');
+                statusText.textContent = 'Süre aşıldı';
+            } else {
+                timerText.classList.remove('text-rose-600');
+                const fraction = remainingSeconds / Math.max(1, currentStepTotalSeconds);
+                const offset = CIRCLE_CIRCUMFERENCE * (1 - fraction);
+                circle.style.strokeDasharray = `${CIRCLE_CIRCUMFERENCE} ${CIRCLE_CIRCUMFERENCE}`;
+                circle.style.strokeDashoffset = offset;
+            }
+        }
+
+        function toggleTimerPause() {
+            isPaused = !isPaused;
+            const btn = document.getElementById('pauseResumeBtn');
+            const status = document.getElementById('timerStatusText');
+            if (isPaused) {
+                btn.textContent = 'Devam Et';
+                status.textContent = 'Duraklatıldı';
+            } else {
+                btn.textContent = 'Duraklat';
+                status.textContent = remainingSeconds < 0 ? 'Süre aşıldı' : 'Devam ediyor';
+            }
+        }
+
+        function addExtraMinute() {
+            remainingSeconds += 60;
+            currentStepTotalSeconds = Math.max(currentStepTotalSeconds, remainingSeconds);
+            updateTimerUI();
+            updateTimeSummary();
+            showToast('+1 dakika eklendi');
+        }
+
+        function completeCurrentStep() {
+            if (currentStepIndex + 1 < steps.length) {
+                playSound('complete');
+                currentStepIndex++;
+                loadCurrentStep();
+                updateTimeSummary();
+            } else {
+                finishRoutine();
+            }
+        }
+
+        function finishRoutine() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            playSound('finish');
+
+            document.getElementById('overallProgressBar').style.width = '100%';
+            document.getElementById('focusView').classList.add('hidden');
+            document.getElementById('completeView').classList.remove('hidden');
+
+            document.getElementById('summaryStart').textContent = formatClock(routineStartTime);
+            document.getElementById('summaryEnd').textContent = formatClock(new Date());
+        }
+
+        function exitFocusMode() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            document.getElementById('focusView').classList.add('hidden');
+            document.getElementById('listView').classList.remove('hidden');
+            updateTimeSummary();
+        }
+
+        function resetRoutine() {
+            document.getElementById('completeView').classList.add('hidden');
+            document.getElementById('listView').classList.remove('hidden');
+            updateTimeSummary();
+        }
+    </script>
+</body>
+</html>
