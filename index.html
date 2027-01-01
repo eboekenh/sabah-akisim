@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rutinlerim</title>
+    <!-- Gece modu, sayfa çizilmeden önce açılsın ki ekran beyaz parlamasın -->
+    <script>
+        try {
+            if (localStorage.getItem('rutinlerim_theme') === 'dark') document.documentElement.classList.add('dark');
+        } catch (e) {}
+    </script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -76,6 +82,34 @@
             .cheer-check { animation: none; }
             .cheer-bit { display: none; }
         }
+        /* Gece modu: kullanılan renklerin koyu karşılıkları */
+        html.dark { color-scheme: dark; }
+        html.dark body { background-color: #0c111b; color: #e2e8f0; }
+        html.dark .bg-white { background-color: #171e2b; }
+        html.dark .bg-slate-50 { background-color: #202938; }
+        html.dark .bg-slate-100 { background-color: #2a3547; }
+        html.dark .bg-slate-800 { background-color: #3b4a61; }
+        html.dark .bg-brand-50 { background-color: #123b39; }
+        html.dark .bg-brand-500 { background-color: #0f766e; }
+        html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/80 { border-color: #2c384b; }
+        html.dark .border-slate-800 { border-color: #3b4a61; }
+        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #2c384b; }
+        html.dark .text-slate-800, html.dark .text-slate-700 { color: #e2e8f0; }
+        html.dark .text-slate-600 { color: #cbd5e1; }
+        html.dark .text-slate-500, html.dark .text-slate-400 { color: #9fb0c6; }
+        html.dark .text-slate-100 { color: #2a3547; }
+        html.dark .text-brand-600, html.dark .text-brand-700 { color: #5eead4; }
+        html.dark .text-amber-600 { color: #fbbf24; }
+        html.dark .text-rose-600 { color: #fb7185; }
+        html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover, html.dark .hover\:bg-slate-100\/80:hover { background-color: #2a3547; }
+        html.dark .hover\:bg-slate-200:hover { background-color: #35425a; }
+        html.dark .hover\:bg-slate-900:hover { background-color: #4a5b76; }
+        html.dark .hover\:bg-brand-50:hover { background-color: #123b39; }
+        html.dark .hover\:bg-brand-600:hover { background-color: #0d9488; }
+        html.dark .hover\:bg-rose-50:hover { background-color: #43212c; }
+        html.dark .hover\:text-slate-600:hover, html.dark .hover\:text-slate-700:hover { color: #f1f5f9; }
+        html.dark ::placeholder { color: #8394ab; }
+        html.dark ::-webkit-scrollbar-thumb { background: #3b4a61; }
         /* Özel scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
@@ -95,20 +129,23 @@
     <div class="w-full max-w-md mx-auto flex flex-col gap-5">
 
         <!-- Üst Başlık ve Ses Kontrolü -->
-        <header class="flex items-center justify-between">
+        <header class="flex items-center justify-between gap-2">
             <div>
-                <h1 class="text-2xl font-extrabold tracking-tight text-slate-800 flex items-center gap-2">
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-800 flex items-center gap-2">
                     <span id="appEmoji" class="text-2xl">☀️</span> <span data-i18n="appName">Rutinlerim</span>
                 </h1>
                 <p class="text-xs font-medium text-slate-500 mt-0.5" data-i18n="tagline">Adım adım, telaşsız başlangıç.</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-            <select id="langSelect" onchange="setLang(this.value)" aria-label="Dil / Sprache / Language" class="h-11 rounded-full bg-white border border-slate-200 shadow-sm px-3 text-base font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <div class="flex items-center gap-1 shrink-0">
+            <select id="langSelect" onchange="setLang(this.value)" aria-label="Dil / Sprache / Language" class="h-11 rounded-full bg-white border border-slate-200 shadow-sm px-2 text-base font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500">
                 <option value="tr" title="Türkçe">TR</option>
                 <option value="de" title="Deutsch">DE</option>
                 <option value="en" title="English">EN</option>
             </select>
-            <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-full bg-white border border-slate-200 shadow-sm text-slate-600 hover:bg-slate-50 transition-colors" data-i18n-title="soundToggle" title="Sesi Aç/Kapat">
+            <button id="themeToggleBtn" onclick="toggleTheme()" class="w-11 h-11 rounded-full bg-white border border-slate-200 shadow-sm text-slate-600 hover:bg-slate-50 transition-colors" data-i18n-title="themeToggle" title="Gece modunu aç/kapat">
+                <span id="themeIcon" class="text-lg">🌙</span>
+            </button>
+            <button id="soundToggleBtn" onclick="toggleSound()" class="w-11 h-11 rounded-full bg-white border border-slate-200 shadow-sm text-slate-600 hover:bg-slate-50 transition-colors" data-i18n-title="soundToggle" title="Sesi Aç/Kapat">
                 <span id="soundIcon" class="text-lg">🔔</span>
             </button>
             </div>
@@ -341,7 +378,7 @@
                 greatJob: 'Harika İş Çıkardın!', greatJobText: 'Rutinini tamamladın.', reset: 'Listeye dön',
                 startRoutine: 'Rutini Başlat', defaults: 'Varsayılana Dön', empty: 'Henüz adım eklemedin. Aşağıdan ilk adımını ekle!',
                 newStep: 'Yeni Adım Ekle', stepPlaceholder: 'Örn: İlacımı iç', stepName: 'Adım adı', emojiHint: 'Emojiyi değiştirmek için üzerine dokun.', duration: 'Süre (dk):', add: '+ Ekle',
-                up: 'Yukarı taşı', down: 'Aşağı taşı', edit: 'Düzenle', del: 'Sil', cancel: 'Vazgeç', save: 'Kaydet', soundToggle: 'Sesi Aç/Kapat',
+                up: 'Yukarı taşı', down: 'Aşağı taşı', edit: 'Düzenle', del: 'Sil', cancel: 'Vazgeç', save: 'Kaydet', soundToggle: 'Sesi Aç/Kapat', themeToggle: 'Gece modunu aç/kapat',
                 tAdded: 'Adım eklendi ✓', tUpdated: 'Adım güncellendi ✓', tDeleted: 'Adım silindi', tDefaults: 'Varsayılan adımlar yüklendi',
                 tTimeup: 'Süre doldu! Hazırsan "Bitti"ye bas.', tPlusOne: '+1 dakika eklendi', tSoundOn: 'Sesli uyarılar açıldı', tSoundOff: 'Sesli uyarılar kapatıldı'
             },
@@ -354,7 +391,7 @@
                 greatJob: 'Gut gemacht!', greatJobText: 'Du hast deine Routine geschafft.', reset: 'Zurück zur Liste',
                 startRoutine: 'Routine starten', defaults: 'Zurück zum Standard', empty: 'Noch keine Schritte. Füge unten deinen ersten hinzu!',
                 newStep: 'Neuer Schritt', stepPlaceholder: 'z. B. Medikament nehmen', stepName: 'Name des Schritts', emojiHint: 'Tippe auf das Emoji, um es zu ändern.', duration: 'Dauer (Min.):', add: '+ Hinzufügen',
-                up: 'Nach oben', down: 'Nach unten', edit: 'Bearbeiten', del: 'Löschen', cancel: 'Abbrechen', save: 'Speichern', soundToggle: 'Ton an/aus',
+                up: 'Nach oben', down: 'Nach unten', edit: 'Bearbeiten', del: 'Löschen', cancel: 'Abbrechen', save: 'Speichern', soundToggle: 'Ton an/aus', themeToggle: 'Nachtmodus an/aus',
                 tAdded: 'Schritt hinzugefügt ✓', tUpdated: 'Schritt geändert ✓', tDeleted: 'Schritt gelöscht', tDefaults: 'Standardschritte geladen',
                 tTimeup: 'Die Zeit ist um! Tippe auf „Fertig“, wenn du so weit bist.', tPlusOne: '1 Minute hinzugefügt', tSoundOn: 'Töne eingeschaltet', tSoundOff: 'Töne ausgeschaltet'
             },
@@ -367,7 +404,7 @@
                 greatJob: 'Well done!', greatJobText: 'You finished your routine.', reset: 'Back to the list',
                 startRoutine: 'Start routine', defaults: 'Restore defaults', empty: 'No steps yet. Add your first one below!',
                 newStep: 'Add a step', stepPlaceholder: 'e.g. Take my medicine', stepName: 'Step name', emojiHint: 'Tap the emoji to change it.', duration: 'Duration (min):', add: '+ Add',
-                up: 'Move up', down: 'Move down', edit: 'Edit', del: 'Delete', cancel: 'Cancel', save: 'Save', soundToggle: 'Sound on/off',
+                up: 'Move up', down: 'Move down', edit: 'Edit', del: 'Delete', cancel: 'Cancel', save: 'Save', soundToggle: 'Sound on/off', themeToggle: 'Night mode on/off',
                 tAdded: 'Step added ✓', tUpdated: 'Step updated ✓', tDeleted: 'Step deleted', tDefaults: 'Default steps loaded',
                 tTimeup: 'Time is up! Tap "Done" when you are ready.', tPlusOne: '1 minute added', tSoundOn: 'Sounds on', tSoundOff: 'Sounds off'
             }
@@ -418,6 +455,7 @@
         // Sayfa Yüklendiğinde
         window.onload = function() {
             loadSteps();
+            applyTheme();
             applyLang();
             // Her 10 saniyede bir "şimdi başlarsan bitiş saati" bilgisini güncelle
             clockInterval = setInterval(updateTimeSummary, 10000);
@@ -502,6 +540,23 @@
             } catch (e) {
                 // Tarayıcı ses engelini yoksay
             }
+        }
+
+        // --- GECE MODU ---
+
+        let theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+
+        function applyTheme() {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+            try {
+                localStorage.setItem('rutinlerim_theme', theme);
+            } catch (e) {}
+        }
+
+        function toggleTheme() {
+            theme = theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
         }
 
         function toggleSound() {

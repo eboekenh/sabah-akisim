@@ -112,6 +112,17 @@ await page.click('#deleteRoutineBtn');
 await page.click('#deleteRoutineBtn');
 assert.equal(await text('#routineTitle'), 'Sabah Akışım');
 
+// Night mode is kept after a reload
+const bodyColor = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const day = await bodyColor();
+await page.click('#themeToggleBtn');
+const night = await bodyColor();
+assert.notEqual(night, day);
+await page.reload();
+assert.equal(await bodyColor(), night);
+await page.click('#themeToggleBtn');
+assert.equal(await bodyColor(), day);
+
 // Steps saved by the version with one routine are kept
 await page.evaluate(() => {
   localStorage.removeItem('sabah_akisim_routines');

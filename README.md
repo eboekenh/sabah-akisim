@@ -12,13 +12,14 @@ A list of tasks does not tell you when you will be done. This page always shows 
 
 - Several routines, each with its own name, emoji and steps
 - Add, edit, delete and reorder steps, each with a duration and any emoji you like
+- Night mode, switched on with the moon button
 - Turkish, German and English. The default steps are translated, your own steps stay as you wrote them
 - Focus view with one step, a circular countdown and a preview of the next step
 - Pause, add one minute, skip a step, go back, or finish early
 - A short tune and animation when a step is done
 - The estimated finish time updates while you work
 - Sounds can be turned off
-- Routines and language are saved in the browser
+- Routines, language and night mode are saved in the browser
 
 ## Decisions and lessons
 
