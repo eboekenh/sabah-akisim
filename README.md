@@ -2,7 +2,7 @@
 
 A routine timer in Turkish, German and English. It started with my morning routine and now holds as many routines as you like. It walks you through a routine one step at a time, with a countdown for each step and an estimated finish time.
 
-Live demo: https://sabah-akisim.netlify.app
+Live demo: https://meineroutinen.netlify.app
 
 ## Why
 
