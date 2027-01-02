@@ -415,7 +415,7 @@
             de: ['Ein Glas Wasser trinken', 'Medikament / Vitamine nehmen', 'Bett machen', 'Gesicht waschen & Zähne putzen', 'Anziehen', 'Kaffee & kleines Frühstück'],
             en: ['Drink a glass of water', 'Take medicine / vitamins', 'Make the bed', 'Wash face & brush teeth', 'Get dressed', 'Coffee & a quick breakfast']
         };
-        let lang = 'tr';
+        let lang = ['tr', 'de', 'en'].find(l => (navigator.language || '').toLowerCase().startsWith(l)) || 'de';
 
         function t(key, vars = {}) {
             return I18N[lang][key].replace(/\{(\w+)\}/g, (_, name) => vars[name]);

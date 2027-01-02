@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
-const page = await browser.newPage({ viewport: { width: 375, height: 800 } });
+const page = await browser.newPage({ viewport: { width: 375, height: 800 }, locale: 'tr-TR' });
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 await page.clock.install({ time: new Date('2026-01-05T07:00:00') });
